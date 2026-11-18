@@ -30,6 +30,7 @@ class MainActivity : Activity() {
     private lateinit var splashPanel: LinearLayout
     private lateinit var topBar: LinearLayout
     private lateinit var topTitle: TextView
+    private lateinit var topSubtitle: TextView
     private lateinit var bottomNavigation: LinearLayout
     private var fileCallback: ValueCallback<Array<Uri>>? = null
 
@@ -42,16 +43,19 @@ class MainActivity : Activity() {
         private const val CART_URL = "https://de-todo-un-tin.vercel.app/carrito"
         private const val STORE_HOST = "de-todo-un-tin.vercel.app"
         private const val FILE_CHOOSER_REQUEST = 4102
-        private val BRAND_BLUE = Color.rgb(20, 91, 180)
-        private val BRAND_DARK = Color.rgb(11, 61, 120)
-        private val TEXT_MUTED = Color.rgb(100, 116, 139)
-        private val SELECTED_BG = Color.rgb(235, 243, 255)
+        private val BRAND_BLUE = Color.rgb(35, 119, 105)
+        private val BRAND_DARK = Color.rgb(24, 62, 61)
+        private val BRAND_TEAL = Color.rgb(48, 133, 116)
+        private val BRAND_CORAL = Color.rgb(242, 119, 94)
+        private val BRAND_CREAM = Color.rgb(250, 247, 240)
+        private val TEXT_MUTED = Color.rgb(105, 119, 112)
+        private val SELECTED_BG = Color.rgb(222, 239, 231)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.statusBarColor = BRAND_DARK
-        window.navigationBarColor = Color.WHITE
+        window.navigationBarColor = BRAND_CREAM
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
 
         val root = LinearLayout(this).apply {
@@ -62,23 +66,60 @@ class MainActivity : Activity() {
         topBar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(18), 0, dp(18), 0)
-            setBackgroundColor(Color.WHITE)
-            elevation = dp(3).toFloat()
+            setPadding(dp(18), dp(8), dp(18), dp(8))
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(BRAND_DARK, BRAND_TEAL)
+            ).apply {
+                cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, dp(24).toFloat(), dp(24).toFloat(), dp(24).toFloat(), dp(24).toFloat())
+            }
+            elevation = dp(5).toFloat()
         }
-        topBar.addView(ImageView(this).apply {
-            setImageResource(com.detodountin.app.R.drawable.ic_store_logo)
-            scaleType = ImageView.ScaleType.FIT_CENTER
-        }, LinearLayout.LayoutParams(dp(34), dp(34)))
+        val logoBubble = FrameLayout(this).apply {
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(Color.WHITE)
+            }
+            addView(ImageView(this@MainActivity).apply {
+                setImageResource(com.detodountin.app.R.drawable.ic_store_logo)
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                setPadding(dp(5), dp(5), dp(5), dp(5))
+            }, FrameLayout.LayoutParams(-1, -1))
+        }
+        topBar.addView(logoBubble, LinearLayout.LayoutParams(dp(44), dp(44)))
+        val heading = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(11), 0, 0, 0)
+        }
         topTitle = TextView(this).apply {
             text = "De todo un Tin"
-            textSize = 18f
-            setTextColor(BRAND_DARK)
+            textSize = 17f
+            setTextColor(Color.WHITE)
             setTypeface(null, android.graphics.Typeface.BOLD)
-            setPadding(dp(10), 0, 0, 0)
+            letterSpacing = .01f
         }
-        topBar.addView(topTitle, LinearLayout.LayoutParams(0, -2, 1f))
-        root.addView(topBar, LinearLayout.LayoutParams(-1, dp(58)))
+        topSubtitle = TextView(this).apply {
+            text = "TODO LO QUE BUSCAS, MÁS CERCA"
+            textSize = 9f
+            setTextColor(Color.rgb(218, 239, 229))
+            letterSpacing = .08f
+        }
+        heading.addView(topTitle)
+        heading.addView(topSubtitle, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(2) })
+        topBar.addView(heading, LinearLayout.LayoutParams(0, -2, 1f))
+        val headerMark = TextView(this).apply {
+            text = "✦"
+            textSize = 21f
+            gravity = Gravity.CENTER
+            setTextColor(Color.rgb(255, 220, 167))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(Color.argb(38, 255, 255, 255))
+            }
+        }
+        topBar.addView(headerMark, LinearLayout.LayoutParams(dp(38), dp(38)))
+        root.addView(topBar, LinearLayout.LayoutParams(-1, dp(72)))
 
         progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
             isIndeterminate = false
@@ -199,11 +240,11 @@ class MainActivity : Activity() {
         bottomNavigation = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            setBackgroundColor(Color.WHITE)
-            setPadding(dp(4), dp(5), dp(4), dp(5))
-            elevation = dp(8).toFloat()
+            setBackgroundColor(BRAND_CREAM)
+            setPadding(dp(8), dp(7), dp(8), dp(7))
+            elevation = dp(10).toFloat()
         }
-        root.addView(bottomNavigation, LinearLayout.LayoutParams(-1, dp(66)))
+        root.addView(bottomNavigation, LinearLayout.LayoutParams(-1, dp(72)))
         setContentView(root)
         buildBottomNavigation()
         updateNativeChrome()
@@ -224,9 +265,9 @@ class MainActivity : Activity() {
     private fun buildBottomNavigation() {
         bottomNavigation.removeAllViews()
         addNavigationItem("⌂", "Inicio", Screen.HOME) { navigateHome() }
-        addNavigationItem("▦", "Catálogo", Screen.CATALOG) { navigateCatalog() }
-        addNavigationItem("🚕", "Taxi", Screen.TAXI) { navigateTaxi() }
-        addNavigationItem("🛒", "Carrito", Screen.CART) { navigateCart() }
+        addNavigationItem("▤", "Catálogo", Screen.CATALOG) { navigateCatalog() }
+        addNavigationItem("↗", "Taxi", Screen.TAXI) { navigateTaxi() }
+        addNavigationItem("▣", "Carrito", Screen.CART) { navigateCart() }
     }
 
     private fun addNavigationItem(symbol: String, label: String, screen: Screen, action: () -> Unit) {
@@ -234,8 +275,11 @@ class MainActivity : Activity() {
         val item = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(2), dp(5), dp(2), dp(3))
-            setBackgroundColor(if (selected) SELECTED_BG else Color.TRANSPARENT)
+            setPadding(dp(3), dp(4), dp(3), dp(3))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = dp(16).toFloat()
+                setColor(if (selected) SELECTED_BG else Color.TRANSPARENT)
+            }
             isClickable = true
             isFocusable = true
             contentDescription = label
@@ -243,15 +287,16 @@ class MainActivity : Activity() {
         }
         item.addView(TextView(this).apply {
             text = symbol
-            textSize = if (symbol == "🚕" || symbol == "🛒") 19f else 23f
+            textSize = 23f
             gravity = Gravity.CENTER
+            setTypeface(null, android.graphics.Typeface.BOLD)
             setTextColor(if (selected) BRAND_BLUE else TEXT_MUTED)
         })
         item.addView(TextView(this).apply {
             text = label
-            textSize = 10f
+            textSize = 10.5f
             gravity = Gravity.CENTER
-            setTextColor(if (selected) BRAND_BLUE else TEXT_MUTED)
+            setTextColor(if (selected) BRAND_DARK else TEXT_MUTED)
             if (selected) setTypeface(null, android.graphics.Typeface.BOLD)
         })
         bottomNavigation.addView(item, LinearLayout.LayoutParams(0, -1, 1f).apply {
@@ -266,6 +311,12 @@ class MainActivity : Activity() {
             Screen.CATALOG -> "Catálogo"
             Screen.TAXI -> "Solicitar taxi"
             Screen.CART -> "Mi carrito"
+        }
+        topSubtitle.text = when (currentScreen) {
+            Screen.HOME -> "TODO LO QUE BUSCAS, MÁS CERCA"
+            Screen.CATALOG -> "DESCUBRE Y ELIGE TUS PRODUCTOS"
+            Screen.TAXI -> "TU VIAJE, MÁS FÁCIL"
+            Screen.CART -> "REVISA TU SELECCIÓN"
         }
         buildBottomNavigation()
     }
@@ -308,36 +359,70 @@ class MainActivity : Activity() {
         val screenCss = when (currentScreen) {
             Screen.HOME -> """
                 #catalogo{display:none!important;}
-                .hero{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:stretch!important;box-sizing:border-box!important;min-height:calc(100vh - 10px)!important;padding:34px 22px 30px!important;border-radius:0 0 28px 28px!important;}
-                .hero-copy{width:100%!important;max-width:720px!important;margin:0 auto!important;}
-                .hero h1{font-size:clamp(30px,8vw,39px)!important;line-height:1.12!important;margin:14px 0!important;}
-                .hero p{font-size:15px!important;line-height:1.65!important;max-width:620px!important;}
-                .hero-art{display:flex!important;align-self:center!important;margin:24px auto 0!important;max-width:260px!important;transform:scale(.88)!important;transform-origin:center!important;}
-                .hero-actions{display:flex!important;flex-direction:column!important;gap:12px!important;margin-top:24px!important;}
-                .hero-actions .button{width:100%!important;min-height:54px!important;justify-content:center!important;border-radius:15px!important;font-size:15px!important;}
+                .hero{position:relative!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:stretch!important;box-sizing:border-box!important;min-height:calc(100vh - 12px)!important;padding:36px 22px 34px!important;border-radius:0 0 34px 34px!important;background:linear-gradient(145deg,#183e3d 0%,#286f62 58%,#4c9b7e 100%)!important;color:#fff!important;}
+                .hero:before{content:''!important;position:absolute!important;width:250px!important;height:250px!important;border-radius:50%!important;background:rgba(255,255,255,.07)!important;right:-95px!important;top:-90px!important;pointer-events:none!important;}
+                .hero:after{content:''!important;position:absolute!important;width:170px!important;height:170px!important;border-radius:50%!important;border:1px solid rgba(255,255,255,.16)!important;right:-45px!important;bottom:-80px!important;pointer-events:none!important;}
+                .hero-copy{position:relative!important;z-index:2!important;width:100%!important;max-width:720px!important;margin:0 auto!important;}
+                .hero .eyebrow{display:inline-flex!important;align-items:center!important;padding:8px 12px!important;border-radius:30px!important;background:rgba(255,255,255,.13)!important;color:#f9d8a6!important;font-size:10px!important;letter-spacing:1.2px!important;font-weight:800!important;}
+                .hero h1{font-size:clamp(34px,9vw,44px)!important;line-height:1.08!important;margin:19px 0 14px!important;color:#fff!important;letter-spacing:-1px!important;}
+                .hero h1 em{color:#ffd29a!important;font-style:normal!important;}
+                .hero p{font-size:15px!important;line-height:1.7!important;max-width:620px!important;color:#e5f1eb!important;}
+                .hero-art{position:relative!important;z-index:1!important;display:flex!important;align-self:center!important;margin:24px auto 0!important;max-width:260px!important;transform:scale(.96)!important;transform-origin:center!important;}
+                .hero-art .art-card{background:#fff9ef!important;color:#204744!important;border:1px solid rgba(255,255,255,.55)!important;border-radius:26px!important;box-shadow:0 18px 42px rgba(9,35,32,.22)!important;}
+                .hero-art .art-card strong{color:#d96e55!important;}
+                .hero-art .art-goods span{background:#f6eadb!important;border-radius:16px!important;}
+                .hero-actions{position:relative!important;z-index:3!important;display:flex!important;flex-direction:column!important;gap:12px!important;margin-top:25px!important;}
+                .hero-actions .button{width:100%!important;min-height:56px!important;justify-content:center!important;border-radius:17px!important;font-size:15px!important;font-weight:800!important;box-shadow:0 8px 18px rgba(8,34,31,.12)!important;}
+                .hero-actions .button-light{background:#ffd19a!important;color:#294c43!important;border:0!important;}
+                .hero-actions .button-outline{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.5)!important;color:#fff!important;}
             """.trimIndent()
-            Screen.CATALOG -> ".hero{display:none!important;} #catalogo{display:block!important;margin-top:8px!important;}"
+            Screen.CATALOG -> """
+                .hero{display:none!important;}
+                #catalogo{display:block!important;margin:0!important;padding:22px 14px 34px!important;background:#faf7f0!important;}
+                .section-heading{align-items:flex-start!important;margin-bottom:18px!important;}
+                .section-heading .eyebrow{color:#b76a50!important;letter-spacing:1.2px!important;}
+                .section-heading h2{font-size:25px!important;color:#1b4943!important;letter-spacing:-.5px!important;}
+                .section-heading p{color:#74827a!important;font-size:13px!important;}
+                .result-count{background:#e2efe8!important;color:#286f62!important;border-radius:30px!important;padding:7px 10px!important;font-size:11px!important;font-weight:800!important;}
+                .filters{display:flex!important;flex-direction:column!important;gap:11px!important;margin-bottom:18px!important;}
+                .search-box,.select-box,.price-filter{width:100%!important;box-sizing:border-box!important;border:1px solid #e6e2d8!important;border-radius:15px!important;background:#fff!important;padding:12px 14px!important;box-shadow:0 3px 12px rgba(34,64,52,.04)!important;}
+                .search-box input,.select-box select,.price-filter input{font-size:14px!important;color:#25443d!important;}
+                .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:13px!important;}
+                .product-card{border:1px solid #eee9df!important;border-radius:19px!important;overflow:hidden!important;background:#fff!important;box-shadow:0 5px 18px rgba(38,67,56,.07)!important;}
+                .product-image{height:142px!important;background:#f3eee4!important;}
+                .product-image img{object-fit:cover!important;}
+                .available-tag{background:#e1f1e8!important;color:#28705e!important;border-radius:30px!important;font-size:9px!important;font-weight:800!important;}
+                .product-info{padding:12px!important;}
+                .product-category{color:#c07459!important;font-size:10px!important;font-weight:800!important;text-transform:uppercase!important;letter-spacing:.6px!important;}
+                .product-info h3{font-size:14px!important;line-height:1.25!important;color:#24453e!important;margin:5px 0!important;}
+                .product-info p{font-size:11px!important;line-height:1.4!important;color:#7b8780!important;}
+                .product-bottom{align-items:center!important;gap:7px!important;flex-wrap:wrap!important;}
+                .product-bottom strong{font-size:15px!important;color:#1e6657!important;}
+                .add-button{font-size:11px!important;padding:9px 10px!important;border:0!important;border-radius:11px!important;background:#286f62!important;color:#fff!important;}
+            """.trimIndent()
             Screen.TAXI -> """
-                .taxi-page{max-width:720px!important;margin:0 auto!important;padding:20px 14px 28px!important;}
-                .taxi-page .page-title{margin-bottom:20px!important;}
-                .taxi-page .page-title h1{font-size:29px!important;margin:8px 0!important;}
+                .taxi-page{max-width:720px!important;margin:0 auto!important;padding:22px 14px 32px!important;background:#faf7f0!important;}
+                .taxi-page .page-title{padding:20px!important;margin:0 0 17px!important;border-radius:22px!important;background:linear-gradient(135deg,#e2efe8,#f9eadb)!important;}
+                .taxi-page .page-title .eyebrow{color:#b86c52!important;letter-spacing:1.1px!important;font-weight:800!important;}
+                .taxi-page .page-title h1{font-size:29px!important;margin:8px 0!important;color:#204b43!important;}
+                .taxi-page .page-title p{font-size:13px!important;line-height:1.55!important;color:#65776e!important;}
                 .taxi-page .checkout-layout{display:flex!important;flex-direction:column!important;gap:16px!important;}
                 .taxi-page .checkout-form{display:flex!important;flex-direction:column!important;gap:14px!important;width:100%!important;}
-                .taxi-page .form-card{display:flex!important;flex-direction:column!important;gap:15px!important;padding:17px!important;margin:0!important;border:1px solid #e6edf5!important;border-radius:18px!important;background:#fff!important;box-shadow:0 4px 18px rgba(15,35,70,.06)!important;}
-                .taxi-page .form-card h2{font-size:18px!important;margin:0 0 2px!important;color:#0b3d78!important;}
-                .taxi-page .form-card label:not(.checkbox-label){display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;font-size:14px!important;line-height:1.4!important;font-weight:600!important;color:#24364b!important;}
-                .taxi-page .form-card input:not([type=checkbox]),.taxi-page .form-card select,.taxi-page .form-card textarea{display:block!important;width:100%!important;min-height:52px!important;box-sizing:border-box!important;padding:12px 14px!important;border:1px solid #d7e1ed!important;border-radius:12px!important;background:#fff!important;font-size:16px!important;color:#172b44!important;}
+                .taxi-page .form-card{display:flex!important;flex-direction:column!important;gap:15px!important;padding:18px!important;margin:0!important;border:1px solid #e9e4d9!important;border-radius:20px!important;background:#fff!important;box-shadow:0 5px 18px rgba(35,70,57,.06)!important;}
+                .taxi-page .form-card h2{font-size:18px!important;margin:0 0 2px!important;color:#24594d!important;}
+                .taxi-page .form-card label:not(.checkbox-label){display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;font-size:13px!important;line-height:1.4!important;font-weight:700!important;color:#3c554b!important;}
+                .taxi-page .form-card input:not([type=checkbox]),.taxi-page .form-card select,.taxi-page .form-card textarea{display:block!important;width:100%!important;min-height:53px!important;box-sizing:border-box!important;padding:12px 14px!important;border:1px solid #e3e5dc!important;border-radius:13px!important;background:#fcfcf9!important;font-size:16px!important;color:#29483f!important;}
                 .taxi-page .form-card textarea{min-height:104px!important;resize:vertical!important;}
                 .taxi-page .form-grid{display:grid!important;grid-template-columns:1fr!important;gap:14px!important;}
                 .taxi-page .checkbox-group{display:flex!important;flex-direction:column!important;gap:12px!important;padding:4px 0!important;}
-                .taxi-page .checkbox-label{display:flex!important;flex-direction:row!important;align-items:center!important;gap:11px!important;min-height:36px!important;font-size:14px!important;color:#24364b!important;}
-                .taxi-page input[type=checkbox]{width:21px!important;height:21px!important;min-height:21px!important;flex:0 0 21px!important;accent-color:#145bb4!important;}
-                .taxi-page .full-button{display:flex!important;width:100%!important;min-height:56px!important;justify-content:center!important;border-radius:14px!important;font-size:15px!important;font-weight:700!important;}
-                .taxi-page .privacy-note{font-size:13px!important;line-height:1.55!important;margin:2px 0!important;}
-                .taxi-page .taxi-summary{padding:17px!important;border:1px solid #e6edf5!important;border-radius:18px!important;background:#f8fbff!important;}
-                .taxi-page .taxi-summary h2{font-size:18px!important;color:#0b3d78!important;}
-                .taxi-page .taxi-summary strong{overflow-wrap:anywhere!important;}
-                .taxi-page .back-link{align-self:flex-start!important;padding:8px 0!important;}
+                .taxi-page .checkbox-label{display:flex!important;flex-direction:row!important;align-items:center!important;gap:11px!important;min-height:38px!important;font-size:13px!important;color:#3c554b!important;}
+                .taxi-page input[type=checkbox]{width:21px!important;height:21px!important;min-height:21px!important;flex:0 0 21px!important;accent-color:#287665!important;}
+                .taxi-page .full-button{display:flex!important;width:100%!important;min-height:57px!important;justify-content:center!important;border-radius:15px!important;background:#e9785d!important;color:#fff!important;font-size:15px!important;font-weight:800!important;box-shadow:0 8px 18px rgba(213,107,81,.2)!important;}
+                .taxi-page .privacy-note{font-size:12px!important;line-height:1.55!important;color:#718078!important;margin:2px 0!important;}
+                .taxi-page .taxi-summary{padding:18px!important;border:1px solid #dcebe2!important;border-radius:20px!important;background:#edf5ef!important;}
+                .taxi-page .taxi-summary h2{font-size:18px!important;color:#24594d!important;}
+                .taxi-page .taxi-summary strong{overflow-wrap:anywhere!important;color:#2c5046!important;}
+                .taxi-page .back-link{align-self:flex-start!important;padding:8px 0!important;color:#287665!important;}
             """.trimIndent()
             Screen.CART -> ""
         }
@@ -350,8 +435,8 @@ class MainActivity : Activity() {
               if(!style){style=document.createElement('style');style.id=id;document.head.appendChild(style);}
               style.textContent = `
                 :root{color-scheme:light}
-                html,body{background:#f7f9fc!important}
-                body{padding-bottom:8px!important}
+                html,body{background:#faf7f0!important}
+                body{padding-bottom:8px!important;color:#29483f!important}
                 .site-header,body>footer,.footer{display:none!important}
                 main{padding-top:0!important}
                 .inner-page{max-width:900px!important;margin:0 auto!important;padding:20px 14px 30px!important}
@@ -363,26 +448,15 @@ class MainActivity : Activity() {
                 .hero-art{display:flex!important}
                 .hero-actions{display:flex!important;flex-direction:column!important;gap:10px!important}
                 .hero-actions .button{width:100%!important;justify-content:center!important}
-                .dtt-home-featured{padding:22px 14px 28px!important;background:#f7f9fc!important}
-                .dtt-home-featured-heading{display:flex!important;align-items:end!important;justify-content:space-between!important;gap:8px!important;margin:0 0 14px!important}
-                .dtt-home-featured-heading strong{font-size:19px!important;color:#0b3d78!important}
-                .dtt-home-featured-heading span{font-size:11px!important;color:#64748b!important}
-                .dtt-home-featured-list{display:flex!important;gap:11px!important;overflow-x:auto!important;padding:2px 1px 10px!important;scroll-snap-type:x mandatory!important}
-                .dtt-home-featured-card{flex:0 0 168px!important;max-width:168px!important;scroll-snap-align:start!important;border-radius:15px!important;overflow:hidden!important;background:#fff!important;box-shadow:0 3px 14px rgba(15,35,70,.07)!important}
-                .dtt-home-featured-card .product-image{height:120px!important}
-                .dtt-home-featured-card .product-info{padding:10px!important}
-                .dtt-home-featured-card .product-info h3{font-size:13px!important}
-                .dtt-home-featured-card .product-info p{display:none!important}
-                .dtt-home-featured-card .product-bottom{display:none!important}
-                .dtt-home-featured-all{display:block!important;width:100%!important;min-height:48px!important;margin-top:8px!important;border:0!important;border-radius:13px!important;background:#e8f1ff!important;color:#145bb4!important;font-size:14px!important;font-weight:700!important}
-                .dtt-floating-cart{position:fixed!important;right:17px!important;bottom:16px!important;z-index:2147483000!important;width:62px!important;height:62px!important;border:0!important;border-radius:50%!important;background:#145bb4!important;color:#fff!important;box-shadow:0 7px 22px rgba(20,91,180,.35)!important;display:flex!important;align-items:center!important;justify-content:center!important;font-size:27px!important;cursor:pointer!important;transition:transform .18s ease,box-shadow .18s ease!important}
+                .dtt-home-featured,.dtt-home-featured-heading,.dtt-home-featured-list,.dtt-home-featured-all{display:none!important}
+                .dtt-floating-cart{position:fixed!important;right:17px!important;bottom:16px!important;z-index:2147483000!important;width:62px!important;height:62px!important;border:0!important;border-radius:22px!important;background:#286f62!important;color:#fff!important;box-shadow:0 8px 23px rgba(32,91,76,.3)!important;display:flex!important;align-items:center!important;justify-content:center!important;font-size:27px!important;cursor:pointer!important;transition:transform .18s ease,box-shadow .18s ease!important}
                 .dtt-floating-cart:active{transform:scale(.92)!important}
-                .dtt-floating-cart-badge{position:absolute!important;top:-3px!important;right:-3px!important;min-width:23px!important;height:23px!important;padding:0 5px!important;border:2px solid #fff!important;border-radius:20px!important;background:#e53950!important;color:#fff!important;font-size:11px!important;font-weight:800!important;display:flex!important;align-items:center!important;justify-content:center!important}
+                .dtt-floating-cart-badge{position:absolute!important;top:-5px!important;right:-5px!important;min-width:23px!important;height:23px!important;padding:0 5px!important;border:2px solid #faf7f0!important;border-radius:20px!important;background:#e9785d!important;color:#fff!important;font-size:11px!important;font-weight:800!important;display:flex!important;align-items:center!important;justify-content:center!important}
                 @keyframes dttCartPulse{0%{transform:scale(1)}45%{transform:scale(1.13)}100%{transform:scale(1)}}
                 .dtt-cart-pulse{animation:dttCartPulse .32s ease!important}
                 .dtt-native-press{transition:transform .16s ease,opacity .16s ease!important}
-                .dtt-native-press:active,.hero-actions .button:active,.add-button:active,.full-button:active,.dtt-home-featured-all:active{transform:scale(.97)!important;opacity:.9!important}
-                .hero-actions .button,.add-button,.full-button,.dtt-home-featured-all{transition:transform .16s ease,opacity .16s ease,box-shadow .16s ease!important}
+                .dtt-native-press:active,.hero-actions .button:active,.add-button:active,.full-button:active{transform:scale(.97)!important;opacity:.9!important}
+                .hero-actions .button,.add-button,.full-button{transition:transform .16s ease,opacity .16s ease,box-shadow .16s ease!important}
                 .filters{display:flex!important;flex-direction:column!important;gap:10px!important}
                 .search-box,.select-box,.price-filter{width:100%!important;box-sizing:border-box!important}
                 .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important}
@@ -460,62 +534,7 @@ class MainActivity : Activity() {
                   window.addEventListener('dtt-cart-changed',dttUpdateFloatingCart);
                 }
               }
-              window.__dttHomeMode=${homeFlag};
-              function dttRenderHomeFeatured(){
-                if(!window.__dttHomeMode)return;
-                var hero=document.querySelector('.hero');
-                var catalog=document.getElementById('catalogo');
-                if(!hero||!catalog)return;
-                var intro=hero.querySelector('.hero-copy p');
-                if(intro&&!intro.dataset.dttCopy){
-                  intro.textContent='Compra productos para tu hogar o solicita un taxi en La Habana. Coordina tu pedido o viaje por WhatsApp de forma rápida y sencilla.';
-                  intro.dataset.dttCopy='true';
-                }
-                var source=Array.prototype.slice.call(catalog.querySelectorAll('.product-card')).slice(0,4);
-                var section=document.getElementById('dtt-home-featured');
-                if(source.length===0){if(section)section.style.display='none';return;}
-                if(!section){
-                  section=document.createElement('section');
-                  section.id='dtt-home-featured';
-                  section.className='dtt-home-featured';
-                  section.innerHTML='<div class="dtt-home-featured-heading"><strong>Productos destacados</strong><span>Descubre lo que tenemos</span></div><div class="dtt-home-featured-list"></div><button class="dtt-home-featured-all" type="button">Ver todo el catálogo</button>';
-                  hero.insertAdjacentElement('afterend',section);
-                  section.querySelector('.dtt-home-featured-all').addEventListener('click',function(){
-                    if(window.AndroidNavigation)window.AndroidNavigation.openCatalog();
-                  });
-                }
-                var list=section.querySelector('.dtt-home-featured-list');
-                if(list.dataset.rendered==='true')return;
-                source.forEach(function(card){
-                  var clone=card.cloneNode(true);
-                  clone.classList.add('dtt-home-featured-card');
-                  var add=clone.querySelector('.add-button');
-                  if(add)add.remove();
-                  clone.addEventListener('click',function(){
-                    if(window.AndroidNavigation)window.AndroidNavigation.openCatalog();
-                  });
-                  list.appendChild(clone);
-                });
-                list.dataset.rendered='true';
-                section.style.display='block';
-              }
               if(${catalogFlag}){dttInstallFloatingCart();}else{dttRemoveFloatingCart();}
-              if(${homeFlag}){
-                dttRenderHomeFeatured();
-                if(!window.__dttHomeProductsObserver){
-                  window.__dttHomeProductsObserver=true;
-                  var catalogNode=document.getElementById('catalogo');
-                  if(catalogNode){
-                    new MutationObserver(function(){
-                      var list=document.querySelector('#dtt-home-featured .dtt-home-featured-list');
-                      if(!list||list.dataset.rendered!=='true')dttRenderHomeFeatured();
-                    }).observe(catalogNode,{childList:true,subtree:true});
-                  }
-                }
-              }else{
-                var oldFeatured=document.getElementById('dtt-home-featured');
-                if(oldFeatured)oldFeatured.remove();
-              }
               if(window.AndroidNavigation && !window.__dttAndroidHooks){
                 window.__dttAndroidHooks=true;
                 document.addEventListener('click',function(event){
