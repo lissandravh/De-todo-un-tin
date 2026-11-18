@@ -785,25 +785,11 @@ class MainActivity : Activity() {
             visibility = View.GONE
         }
         panel.addView(TextView(this).apply {
-            text = "ℹ️"
-            textSize = 42f
-            gravity = Gravity.CENTER
-        }, LinearLayout.LayoutParams(-1, dp(62)))
-        panel.addView(TextView(this).apply {
-            text = "Información"
-            textSize = 26f
-            gravity = Gravity.CENTER
-            setTextColor(BRAND_DARK)
-            setTypeface(null, android.graphics.Typeface.BOLD)
-            setPadding(0, dp(8), 0, dp(5))
-        })
-        panel.addView(TextView(this).apply {
-            text = "Conoce nuestros servicios y las opciones disponibles para tus compras."
+            text = "Conoce nuestros servicios y opciones para tus compras"
             textSize = 14f
             gravity = Gravity.CENTER
             setTextColor(TEXT_MUTED)
-            setLineSpacing(dp(3).toFloat(), 1f)
-            setPadding(dp(8), 0, dp(8), dp(24))
+            setPadding(dp(8), dp(6), dp(8), dp(20))
         })
         fun infoButton(icon: String, title: String, description: String, action: () -> Unit) {
             val card = LinearLayout(this).apply {
@@ -811,9 +797,9 @@ class MainActivity : Activity() {
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding(dp(16), dp(16), dp(14), dp(16))
                 background = android.graphics.drawable.GradientDrawable().apply {
-                    setColor(Color.WHITE)
-                    cornerRadius = dp(17).toFloat()
-                    setStroke(dp(1), Color.rgb(224, 232, 244))
+                    setColor(Color.rgb(232, 241, 255))
+                    cornerRadius = dp(22).toFloat()
+                    setStroke(dp(1), Color.rgb(215, 229, 250))
                 }
                 isClickable = true
                 isFocusable = true
@@ -863,6 +849,38 @@ class MainActivity : Activity() {
         return panel
     }
 
+    private fun createTaxiBannerArt(): View = object : View(this) {
+        private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        override fun onDraw(canvas: android.graphics.Canvas) {
+            super.onDraw(canvas)
+            val sx=width/320f; val sy=height/112f
+            canvas.save(); canvas.scale(sx,sy)
+            p.style=android.graphics.Paint.Style.FILL
+            p.color=Color.rgb(190,220,255);canvas.drawRect(0f,0f,320f,112f,p)
+            p.color=Color.rgb(151,190,239)
+            val buildings=listOf(0f to 52f,24f to 38f,53f to 60f,82f to 43f,112f to 29f,146f to 50f,177f to 35f,210f to 56f,243f to 40f,276f to 27f,300f to 50f)
+            buildings.forEach { (x,h) ->
+                canvas.drawRect(x,72f-h,x+20f,72f,p)
+                p.color=Color.rgb(222,237,255)
+                for(row in 0..2) for(col in 0..1) canvas.drawRect(x+4+col*8,78f-h+row*10,x+8+col*8,83f-h+row*10,p)
+                p.color=Color.rgb(151,190,239)
+            }
+            p.color=Color.rgb(15,62,137);canvas.drawRect(0f,78f,320f,112f,p)
+            p.color=Color.rgb(255,190,20)
+            canvas.drawRoundRect(78f,55f,246f,96f,15f,15f,p)
+            val roof=android.graphics.Path().apply{moveTo(112f,56f);lineTo(132f,32f);quadTo(139f,26f,150f,26f);lineTo(194f,26f);quadTo(204f,26f,212f,39f);lineTo(225f,56f);close()}
+            canvas.drawPath(roof,p)
+            p.color=Color.rgb(20,74,144);canvas.drawRoundRect(139f,33f,185f,51f,5f,5f,p)
+            p.color=Color.WHITE;canvas.drawRect(143f,36f,160f,48f,p);canvas.drawRect(164f,36f,181f,48f,p)
+            p.color=Color.rgb(255,255,255);canvas.drawCircle(115f,94f,14f,p);canvas.drawCircle(211f,94f,14f,p)
+            p.color=Color.rgb(28,43,65);canvas.drawCircle(115f,94f,7f,p);canvas.drawCircle(211f,94f,7f,p)
+            p.color=Color.rgb(255,255,255);canvas.drawRoundRect(154f,16f,175f,25f,3f,3f,p)
+            p.color=Color.rgb(15,62,137);p.textSize=7f;p.typeface=android.graphics.Typeface.DEFAULT_BOLD
+            canvas.drawText("TAXI",158f,23f,p)
+            canvas.restore()
+        }
+    }
+
     private fun createTaxiPanel(): android.widget.ScrollView {
         val scroll = android.widget.ScrollView(this).apply {
             isFillViewport = true
@@ -884,6 +902,7 @@ class MainActivity : Activity() {
                 intArrayOf(Color.rgb(11, 45, 104), Color.rgb(21, 94, 239))
             ).apply { cornerRadius = dp(20).toFloat() }
         }
+        intro.addView(createTaxiBannerArt(), LinearLayout.LayoutParams(-1, dp(112)).apply { bottomMargin = dp(12) })
         intro.addView(TextView(this).apply {
             text = "🚕  TU VIAJE COMIENZA AQUÍ"
             textSize = 11f
