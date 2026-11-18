@@ -33,6 +33,7 @@ class MainActivity : Activity() {
     private lateinit var topSubtitle: TextView
     private lateinit var bottomNavigation: LinearLayout
     private lateinit var taxiPanel: android.widget.ScrollView
+    private lateinit var infoPanel: LinearLayout
     private lateinit var taxiOrigin: android.widget.EditText
     private lateinit var taxiDestination: android.widget.EditText
     private lateinit var taxiPeople: android.widget.EditText
@@ -45,13 +46,15 @@ class MainActivity : Activity() {
     private lateinit var taxiPet: android.widget.CheckBox
     private var fileCallback: ValueCallback<Array<Uri>>? = null
 
-    private enum class Screen { HOME, CATALOG, TAXI, CART }
+    private enum class Screen { HOME, CATALOG, TAXI, CART, INFO, TRANSPORTS, PAYMENTS }
     private var currentScreen = Screen.HOME
 
     companion object {
         private const val HOME_URL = "https://de-todo-un-tin.vercel.app/"
         private const val TAXI_URL = "https://de-todo-un-tin.vercel.app/taxi"
         private const val CART_URL = "https://de-todo-un-tin.vercel.app/carrito"
+        private const val TRANSPORTS_URL = "https://de-todo-un-tin.vercel.app/transportes"
+        private const val PAYMENTS_URL = "https://de-todo-un-tin.vercel.app/informacion"
         private const val STORE_HOST = "de-todo-un-tin.vercel.app"
         private const val FILE_CHOOSER_REQUEST = 4102
         private val BRAND_BLUE = Color.rgb(21, 94, 239)
@@ -120,16 +123,21 @@ class MainActivity : Activity() {
         heading.addView(topSubtitle, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(2) })
         topBar.addView(heading, LinearLayout.LayoutParams(0, -2, 1f))
         val headerMark = TextView(this).apply {
-            text = "✦"
+            text = "🛒"
             textSize = 21f
             gravity = Gravity.CENTER
-            setTextColor(Color.rgb(255, 220, 167))
+            setTextColor(Color.WHITE)
+            contentDescription = "Abrir carrito"
+            isClickable = true
+            isFocusable = true
             background = android.graphics.drawable.GradientDrawable().apply {
                 shape = android.graphics.drawable.GradientDrawable.OVAL
-                setColor(Color.argb(38, 255, 255, 255))
+                setColor(Color.argb(42, 255, 255, 255))
+                setStroke(dp(1), Color.argb(90, 255, 255, 255))
             }
+            setOnClickListener { navigateCart() }
         }
-        topBar.addView(headerMark, LinearLayout.LayoutParams(dp(38), dp(38)))
+        topBar.addView(headerMark, LinearLayout.LayoutParams(dp(44), dp(44)))
         root.addView(topBar, LinearLayout.LayoutParams(-1, dp(72)))
 
         progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
@@ -248,6 +256,8 @@ class MainActivity : Activity() {
         content.addView(errorPanel, FrameLayout.LayoutParams(-1, -1))
         taxiPanel = createTaxiPanel()
         content.addView(taxiPanel, FrameLayout.LayoutParams(-1, -1))
+        infoPanel = createInfoPanel()
+        content.addView(infoPanel, FrameLayout.LayoutParams(-1, -1))
         root.addView(content, LinearLayout.LayoutParams(-1, 0, 1f))
 
         bottomNavigation = LinearLayout(this).apply {
@@ -280,7 +290,7 @@ class MainActivity : Activity() {
         addNavigationItem("🏠", "Inicio", Screen.HOME) { navigateHome() }
         addNavigationItem("🛍️", "Catálogo", Screen.CATALOG) { navigateCatalog() }
         addNavigationItem("🚕", "Taxi", Screen.TAXI) { navigateTaxi() }
-        addNavigationItem("🛒", "Carrito", Screen.CART) { navigateCart() }
+        addNavigationItem("ℹ️", "Información", Screen.INFO) { navigateInfo() }
     }
 
     private fun addNavigationItem(symbol: String, label: String, screen: Screen, action: () -> Unit) {
@@ -324,12 +334,18 @@ class MainActivity : Activity() {
             Screen.CATALOG -> "Catálogo"
             Screen.TAXI -> "Solicitar taxi"
             Screen.CART -> "Mi carrito"
+            Screen.INFO -> "Información"
+            Screen.TRANSPORTS -> "Transportes"
+            Screen.PAYMENTS -> "Pagos y entregas"
         }
         topSubtitle.text = when (currentScreen) {
             Screen.HOME -> "TODO LO QUE BUSCAS, MÁS CERCA"
             Screen.CATALOG -> "DESCUBRE Y ELIGE TUS PRODUCTOS"
             Screen.TAXI -> "TU VIAJE, MÁS FÁCIL"
             Screen.CART -> "REVISA TU SELECCIÓN"
+            Screen.INFO -> "SERVICIOS Y DATOS DE LA TIENDA"
+            Screen.TRANSPORTS -> "CONOCE NUESTROS SERVICIOS"
+            Screen.PAYMENTS -> "OPCIONES PARA TU PEDIDO"
         }
         buildBottomNavigation()
     }
@@ -338,6 +354,7 @@ class MainActivity : Activity() {
         currentScreen = Screen.HOME
         errorPanel.visibility = View.GONE
         taxiPanel.visibility = View.GONE
+        infoPanel.visibility = View.GONE
         webView.visibility = View.VISIBLE
         updateNativeChrome()
         if (webView.url.orEmpty().substringBefore("#").trimEnd('/') != HOME_URL.trimEnd('/')) webView.loadUrl(HOME_URL)
@@ -348,6 +365,7 @@ class MainActivity : Activity() {
         currentScreen = Screen.CATALOG
         errorPanel.visibility = View.GONE
         taxiPanel.visibility = View.GONE
+        infoPanel.visibility = View.GONE
         webView.visibility = View.VISIBLE
         updateNativeChrome()
         if (webView.url.orEmpty().substringBefore("#").trimEnd('/') != HOME_URL.trimEnd('/')) webView.loadUrl(HOME_URL)
@@ -359,6 +377,7 @@ class MainActivity : Activity() {
         errorPanel.visibility = View.GONE
         splashPanel.visibility = View.GONE
         webView.visibility = View.GONE
+        infoPanel.visibility = View.GONE
         taxiPanel.visibility = View.VISIBLE
         progress.visibility = View.GONE
         updateNativeChrome()
@@ -368,9 +387,126 @@ class MainActivity : Activity() {
         currentScreen = Screen.CART
         errorPanel.visibility = View.GONE
         taxiPanel.visibility = View.GONE
+        infoPanel.visibility = View.GONE
         webView.visibility = View.VISIBLE
         updateNativeChrome()
         if (!webView.url.orEmpty().startsWith(CART_URL)) webView.loadUrl(CART_URL) else applyAndroidPresentation()
+    }
+
+    private fun navigateInfo() {
+        currentScreen = Screen.INFO
+        errorPanel.visibility = View.GONE
+        splashPanel.visibility = View.GONE
+        webView.visibility = View.GONE
+        taxiPanel.visibility = View.GONE
+        infoPanel.visibility = View.VISIBLE
+        progress.visibility = View.GONE
+        updateNativeChrome()
+    }
+
+    private fun openInfoRoute(screen: Screen, url: String) {
+        currentScreen = screen
+        infoPanel.visibility = View.GONE
+        taxiPanel.visibility = View.GONE
+        errorPanel.visibility = View.GONE
+        webView.visibility = View.VISIBLE
+        updateNativeChrome()
+        if (webView.url.orEmpty().substringBefore("?").trimEnd('/') != url.trimEnd('/')) webView.loadUrl(url)
+        else applyAndroidPresentation()
+    }
+
+    private fun createInfoPanel(): LinearLayout {
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(20), dp(28), dp(20), dp(24))
+            setBackgroundColor(Color.rgb(247, 249, 252))
+            visibility = View.GONE
+        }
+        panel.addView(TextView(this).apply {
+            text = "ℹ️"
+            textSize = 42f
+            gravity = Gravity.CENTER
+        }, LinearLayout.LayoutParams(-1, dp(62)))
+        panel.addView(TextView(this).apply {
+            text = "Información"
+            textSize = 26f
+            gravity = Gravity.CENTER
+            setTextColor(BRAND_DARK)
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            setPadding(0, dp(8), 0, dp(5))
+        })
+        panel.addView(TextView(this).apply {
+            text = "Conoce nuestros servicios y las opciones disponibles para tus compras."
+            textSize = 14f
+            gravity = Gravity.CENTER
+            setTextColor(TEXT_MUTED)
+            setLineSpacing(dp(3).toFloat(), 1f)
+            setPadding(dp(8), 0, dp(8), dp(24))
+        })
+        fun infoButton(icon: String, title: String, description: String, action: () -> Unit) {
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(16), dp(16), dp(14), dp(16))
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(Color.WHITE)
+                    cornerRadius = dp(17).toFloat()
+                    setStroke(dp(1), Color.rgb(224, 232, 244))
+                }
+                isClickable = true
+                isFocusable = true
+                elevation = dp(2).toFloat()
+                setOnClickListener { action() }
+            }
+            card.addView(TextView(this).apply {
+                text = icon
+                textSize = 29f
+                gravity = Gravity.CENTER
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    setColor(Color.rgb(234, 242, 255))
+                    cornerRadius = dp(13).toFloat()
+                }
+            }, LinearLayout.LayoutParams(dp(54), dp(54)))
+            val copy = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(13), 0, dp(5), 0)
+            }
+            copy.addView(TextView(this).apply {
+                text = title
+                textSize = 16f
+                setTextColor(BRAND_DARK)
+                setTypeface(null, android.graphics.Typeface.BOLD)
+            })
+            copy.addView(TextView(this).apply {
+                text = description
+                textSize = 12f
+                setTextColor(TEXT_MUTED)
+                setPadding(0, dp(4), 0, 0)
+            })
+            card.addView(copy, LinearLayout.LayoutParams(0, -2, 1f))
+            card.addView(TextView(this).apply {
+                text = "›"
+                textSize = 28f
+                setTextColor(BRAND_BLUE)
+                gravity = Gravity.CENTER
+            }, LinearLayout.LayoutParams(dp(25), -1))
+            panel.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) })
+        }
+        infoButton("🚕", "Transportes", "Taxi, carga pesada y mudanzas") {
+            openInfoRoute(Screen.TRANSPORTS, TRANSPORTS_URL)
+        }
+        infoButton("💳", "Pagos y entregas", "Métodos de pago, domicilios y recogida") {
+            openInfoRoute(Screen.PAYMENTS, PAYMENTS_URL)
+        }
+        panel.addView(TextView(this).apply {
+            text = "Puedes consultar esta información antes de realizar tu pedido."
+            textSize = 12f
+            gravity = Gravity.CENTER
+            setTextColor(TEXT_MUTED)
+            setPadding(dp(8), dp(10), dp(8), 0)
+        })
+        return panel
     }
 
     private fun createTaxiPanel(): android.widget.ScrollView {
@@ -675,7 +811,7 @@ class MainActivity : Activity() {
                 .dtt-floating-cart{background:#155eef!important;color:#fff!important;}
                 .dtt-floating-cart-badge{background:#0b2d68!important;border-color:#f7f9fc!important;}
             """.trimIndent()
-            Screen.TAXI -> ""
+            Screen.TAXI, Screen.INFO, Screen.TRANSPORTS, Screen.PAYMENTS -> ""
         }
         val script = """
             (function() {
@@ -746,7 +882,7 @@ class MainActivity : Activity() {
                   window.addEventListener('dtt-cart-changed',dttUpdateFloatingCart);
                 }
               }
-              if(${catalogFlag})dttInstallFloatingCart();else dttRemoveFloatingCart();
+              dttRemoveFloatingCart();
               if(window.AndroidNavigation&&!window.__dttAndroidHooks){
                 window.__dttAndroidHooks=true;
                 document.addEventListener('click',function(event){
@@ -776,6 +912,7 @@ class MainActivity : Activity() {
         @JavascriptInterface fun openTaxi() { runOnUiThread { navigateTaxi() } }
         @JavascriptInterface fun openCart() { runOnUiThread { navigateCart() } }
         @JavascriptInterface fun openHome() { runOnUiThread { navigateHome() } }
+        @JavascriptInterface fun openInfo() { runOnUiThread { navigateInfo() } }
     }
 
     private inner class StoreWebViewClient : WebViewClient() {
@@ -786,6 +923,8 @@ class MainActivity : Activity() {
             when {
                 path == "/taxi" -> currentScreen = Screen.TAXI
                 path == "/carrito" || path == "/pedido" -> currentScreen = Screen.CART
+                path == "/transportes" -> currentScreen = Screen.TRANSPORTS
+                path == "/informacion" -> currentScreen = Screen.PAYMENTS
                 path.startsWith("/producto/") -> currentScreen = Screen.CATALOG
                 path == "/" && currentScreen != Screen.CATALOG -> currentScreen = Screen.HOME
             }
@@ -800,6 +939,8 @@ class MainActivity : Activity() {
                     when {
                         uri.path == "/taxi" -> { navigateTaxi(); return true }
                         uri.path == "/carrito" -> { navigateCart(); return true }
+                        uri.path == "/transportes" -> { openInfoRoute(Screen.TRANSPORTS, TRANSPORTS_URL); return true }
+                        uri.path == "/informacion" -> { openInfoRoute(Screen.PAYMENTS, PAYMENTS_URL); return true }
                         uri.fragment == "catalogo" -> { navigateCatalog(); return true }
                     }
                     return false
@@ -849,6 +990,8 @@ class MainActivity : Activity() {
         val path = Uri.parse(webView.url ?: HOME_URL).path.orEmpty()
         when {
             path == "/pedido" || path.startsWith("/producto/") -> if (webView.canGoBack()) webView.goBack() else navigateHome()
+            currentScreen == Screen.INFO -> navigateHome()
+            currentScreen == Screen.TRANSPORTS || currentScreen == Screen.PAYMENTS -> navigateInfo()
             currentScreen == Screen.TAXI || currentScreen == Screen.CART || currentScreen == Screen.CATALOG -> navigateHome()
             ::webView.isInitialized && webView.canGoBack() -> webView.goBack()
             else -> super.onBackPressed()
