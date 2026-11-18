@@ -375,7 +375,7 @@ class MainActivity : Activity() {
 
     private fun createTaxiPanel(): android.widget.ScrollView {
         val scroll = android.widget.ScrollView(this).apply {
-            fillViewport = true
+            isFillViewport = true
             visibility = View.GONE
             setBackgroundColor(Color.rgb(247, 249, 252))
             isVerticalScrollBarEnabled = false
