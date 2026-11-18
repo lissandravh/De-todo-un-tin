@@ -101,7 +101,8 @@ class MainActivity : Activity() {
                 setPadding(dp(4), dp(4), dp(4), dp(4))
             }, FrameLayout.LayoutParams(-1, -1))
         }
-        topBar.addView(logoBubble, LinearLayout.LayoutParams(dp(42), dp(42)))\n        logoBubble.setOnClickListener { navigateHome() }
+        topBar.addView(logoBubble, LinearLayout.LayoutParams(dp(42), dp(42)))
+        logoBubble.setOnClickListener { navigateHome() }
         val heading = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
@@ -252,7 +253,9 @@ class MainActivity : Activity() {
             })
         }
 
-        content.addView(webView, FrameLayout.LayoutParams(-1, -1))\n        homePanel = createHomePanel()\n        content.addView(homePanel, FrameLayout.LayoutParams(-1, -1))
+        content.addView(webView, FrameLayout.LayoutParams(-1, -1))
+        homePanel = createHomePanel()
+        content.addView(homePanel, FrameLayout.LayoutParams(-1, -1))
         content.addView(splashPanel, FrameLayout.LayoutParams(-1, -1))
         content.addView(errorPanel, FrameLayout.LayoutParams(-1, -1))
         taxiPanel = createTaxiPanel()
