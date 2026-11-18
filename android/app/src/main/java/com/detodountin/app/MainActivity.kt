@@ -31,6 +31,9 @@ class MainActivity : Activity() {
     private lateinit var topBar: LinearLayout
     private lateinit var topTitle: TextView
     private lateinit var topSubtitle: TextView
+    private lateinit var headerMenu: TextView
+    private lateinit var headerLogo: FrameLayout
+    private lateinit var headerCart: TextView
     private lateinit var bottomNavigation: LinearLayout
     private lateinit var homePanel: android.widget.ScrollView
     private lateinit var taxiPanel: android.widget.ScrollView
@@ -90,7 +93,19 @@ class MainActivity : Activity() {
             }
             elevation = dp(5).toFloat()
         }
-        val logoBubble = FrameLayout(this).apply {
+        headerMenu = TextView(this).apply {
+            text = "☰"
+            textSize = 25f
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            visibility = View.GONE
+            isClickable = true
+            isFocusable = true
+            contentDescription = "Abrir menú"
+            setOnClickListener { showNavigationMenu(this) }
+        }
+        topBar.addView(headerMenu, LinearLayout.LayoutParams(dp(42), dp(44)))
+        headerLogo = FrameLayout(this).apply {
             background = android.graphics.drawable.GradientDrawable().apply {
                 shape = android.graphics.drawable.GradientDrawable.OVAL
                 setColor(Color.WHITE)
@@ -101,8 +116,8 @@ class MainActivity : Activity() {
                 setPadding(dp(4), dp(4), dp(4), dp(4))
             }, FrameLayout.LayoutParams(-1, -1))
         }
-        topBar.addView(logoBubble, LinearLayout.LayoutParams(dp(42), dp(42)))
-        logoBubble.setOnClickListener { navigateHome() }
+        topBar.addView(headerLogo, LinearLayout.LayoutParams(dp(42), dp(42)))
+        headerLogo.setOnClickListener { navigateHome() }
         val heading = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
@@ -124,7 +139,7 @@ class MainActivity : Activity() {
         heading.addView(topTitle)
         heading.addView(topSubtitle, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(2) })
         topBar.addView(heading, LinearLayout.LayoutParams(0, -2, 1f))
-        val headerMark = TextView(this).apply {
+        headerCart = TextView(this).apply {
             text = "🛒"
             textSize = 21f
             gravity = Gravity.CENTER
@@ -139,7 +154,7 @@ class MainActivity : Activity() {
             }
             setOnClickListener { navigateCart() }
         }
-        topBar.addView(headerMark, LinearLayout.LayoutParams(dp(44), dp(44)))
+        topBar.addView(headerCart, LinearLayout.LayoutParams(dp(44), dp(44)))
         root.addView(topBar, LinearLayout.LayoutParams(-1, dp(62)))
 
         progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
@@ -297,8 +312,46 @@ class MainActivity : Activity() {
         addNavigationItem("ℹ️", "Información", Screen.INFO) { navigateInfo() }
     }
 
+    private fun createNavigationGlyph(kind: String, selected: Boolean): View = object : View(this) {
+        private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        override fun onDraw(canvas: android.graphics.Canvas) {
+            super.onDraw(canvas)
+            val scale = minOf(width, height) / 32f
+            canvas.save()
+            canvas.translate((width - 32f * scale) / 2f, (height - 32f * scale) / 2f)
+            canvas.scale(scale, scale)
+            p.color = if (selected) BRAND_BLUE else Color.rgb(78, 91, 112)
+            p.style = android.graphics.Paint.Style.FILL
+            when (kind) {
+                "home" -> {
+                    val roof = android.graphics.Path().apply { moveTo(2f,15f); lineTo(16f,3f); lineTo(30f,15f); lineTo(27f,18f); lineTo(16f,8f); lineTo(5f,18f); close() }
+                    canvas.drawPath(roof,p); canvas.drawRoundRect(6f,15f,26f,30f,3f,3f,p)
+                    p.color = Color.WHITE; canvas.drawRect(13f,21f,19f,30f,p)
+                }
+                "bag" -> {
+                    canvas.drawRoundRect(4f,11f,28f,30f,4f,4f,p)
+                    p.style = android.graphics.Paint.Style.STROKE; p.strokeWidth=3f
+                    canvas.drawArc(10f,2f,22f,19f,180f,180f,false,p); p.style=android.graphics.Paint.Style.FILL
+                }
+                "taxi" -> {
+                    canvas.drawRoundRect(2f,12f,30f,26f,5f,5f,p)
+                    val roof=android.graphics.Path().apply{moveTo(7f,12f);lineTo(11f,5f);lineTo(22f,5f);lineTo(26f,12f);close()}
+                    canvas.drawPath(roof,p); canvas.drawRect(13f,1f,20f,5f,p)
+                    p.color=Color.WHITE; canvas.drawCircle(8f,27f,4f,p); canvas.drawCircle(24f,27f,4f,p)
+                }
+                else -> {
+                    canvas.drawCircle(16f,16f,14f,p); p.color=Color.WHITE
+                    p.textSize=23f; p.typeface=android.graphics.Typeface.DEFAULT_BOLD
+                    canvas.drawText("i",12.5f,24f,p)
+                }
+            }
+            canvas.restore()
+        }
+    }
+
     private fun addNavigationItem(symbol: String, label: String, screen: Screen, action: () -> Unit) {
         val selected = currentScreen == screen
+        val kind = when (screen) { Screen.HOME -> "home"; Screen.CATALOG -> "bag"; Screen.TAXI -> "taxi"; else -> "info" }
         val item = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
@@ -312,13 +365,7 @@ class MainActivity : Activity() {
             contentDescription = label
             setOnClickListener { action() }
         }
-        item.addView(TextView(this).apply {
-            text = symbol
-            textSize = 23f
-            gravity = Gravity.CENTER
-            setTypeface(null, android.graphics.Typeface.BOLD)
-            setTextColor(if (selected) BRAND_BLUE else TEXT_MUTED)
-        })
+        item.addView(createNavigationGlyph(kind, selected), LinearLayout.LayoutParams(dp(27), dp(27)))
         item.addView(TextView(this).apply {
             text = label
             textSize = 10.5f
@@ -354,6 +401,15 @@ class MainActivity : Activity() {
             Screen.PAYMENTS -> "OPCIONES PARA TU PEDIDO"
         }
         val isHome = currentScreen == Screen.HOME
+        headerMenu.visibility = if (isHome) View.GONE else View.VISIBLE
+        headerLogo.visibility = if (isHome) View.VISIBLE else View.GONE
+        val heading = topBar.getChildAt(2) as LinearLayout
+        heading.gravity = if (isHome) Gravity.CENTER_VERTICAL else Gravity.CENTER
+        topTitle.gravity = if (isHome) Gravity.START else Gravity.CENTER
+        topSubtitle.gravity = if (isHome) Gravity.START else Gravity.CENTER
+        topBar.setPadding(if (isHome) dp(18) else dp(10), dp(8), dp(18), dp(8))
+        headerMenu.setTextColor(Color.WHITE)
+        headerCart.text = "🛒"
         topBar.background = if (isHome) android.graphics.drawable.GradientDrawable().apply {
             setColor(Color.WHITE)
         } else android.graphics.drawable.GradientDrawable(
@@ -362,16 +418,24 @@ class MainActivity : Activity() {
         )
         topTitle.setTextColor(if (isHome) BRAND_DARK else Color.WHITE)
         topSubtitle.setTextColor(if (isHome) BRAND_BLUE else Color.rgb(220, 232, 255))
-        (topBar.getChildAt(0) as? FrameLayout)?.background = android.graphics.drawable.GradientDrawable().apply {
+        headerLogo.background = android.graphics.drawable.GradientDrawable().apply {
             cornerRadius = dp(11).toFloat()
             setColor(Color.rgb(234, 242, 255))
         }
-        (topBar.getChildAt(2) as? TextView)?.background = android.graphics.drawable.GradientDrawable().apply {
+        headerCart.background = android.graphics.drawable.GradientDrawable().apply {
             shape = android.graphics.drawable.GradientDrawable.OVAL
-            setColor(BRAND_BLUE)
-            setStroke(dp(1), Color.rgb(215, 230, 255))
+            setColor(if (isHome) BRAND_BLUE else Color.argb(42, 255, 255, 255))
+            setStroke(dp(1), if (isHome) Color.rgb(215, 230, 255) else Color.argb(90, 255, 255, 255))
         }
-        (topBar.getChildAt(2) as? TextView)?.setTextColor(Color.WHITE)
+        headerCart.setTextColor(Color.WHITE)
+        headerCart.textSize = 21f
+        headerCart.gravity = Gravity.CENTER
+        (heading.layoutParams as LinearLayout.LayoutParams).apply {
+            width = 0
+            weight = 1f
+            leftMargin = if (isHome) dp(11) else dp(4)
+        }
+        heading.requestLayout()
         window.statusBarColor = if (isHome) Color.WHITE else BRAND_DARK
         window.decorView.systemUiVisibility =
             (if (isHome) View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR else 0) or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
