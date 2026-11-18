@@ -573,6 +573,44 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun createHomeWaveBackground(): android.graphics.drawable.Drawable =
+        object : android.graphics.drawable.Drawable() {
+            private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+            override fun draw(canvas: android.graphics.Canvas) {
+                val b = bounds
+                val rect = android.graphics.RectF(b)
+                paint.shader = android.graphics.LinearGradient(
+                    0f, rect.top, rect.width(), rect.bottom,
+                    intArrayOf(Color.rgb(255,255,255), Color.rgb(239,246,255), Color.rgb(216,233,255)),
+                    null, android.graphics.Shader.TileMode.CLAMP
+                )
+                canvas.drawRoundRect(rect, dp(30).toFloat(), dp(30).toFloat(), paint)
+                paint.shader = null
+                val wave = android.graphics.Path().apply {
+                    moveTo(rect.left, rect.top + rect.height() * .24f)
+                    cubicTo(rect.width()*.22f, rect.height()*.40f, rect.width()*.34f, rect.height()*.40f, rect.width()*.53f, rect.height()*.29f)
+                    cubicTo(rect.width()*.72f, rect.height()*.18f, rect.width()*.82f, rect.height()*.19f, rect.right, rect.top + rect.height()*.28f)
+                    lineTo(rect.right, rect.top)
+                    lineTo(rect.left, rect.top)
+                    close()
+                }
+                paint.color = Color.argb(190,255,255,255)
+                canvas.drawPath(wave,paint)
+                val lower = android.graphics.Path().apply {
+                    moveTo(rect.left, rect.bottom - rect.height()*.15f)
+                    cubicTo(rect.width()*.22f, rect.bottom-rect.height()*.28f, rect.width()*.36f, rect.bottom-rect.height()*.02f, rect.width()*.58f, rect.bottom-rect.height()*.14f)
+                    cubicTo(rect.width()*.78f, rect.bottom-rect.height()*.27f, rect.width()*.88f, rect.bottom-rect.height()*.05f, rect.right, rect.bottom-rect.height()*.17f)
+                    lineTo(rect.right,rect.bottom);lineTo(rect.left,rect.bottom);close()
+                }
+                paint.color = Color.argb(115,124,178,255)
+                canvas.drawPath(lower,paint)
+            }
+            override fun setAlpha(alpha: Int) { paint.alpha = alpha; invalidateSelf() }
+            override fun setColorFilter(filter: android.graphics.ColorFilter?) { paint.colorFilter = filter; invalidateSelf() }
+            override fun getOpacity(): Int = android.graphics.PixelFormat.TRANSLUCENT
+            override fun getOutline(outline: android.graphics.Outline) { outline.setRoundRect(bounds, dp(30).toFloat()) }
+        }
+
     private fun createHomePanel(): android.widget.ScrollView {
         val scroll = android.widget.ScrollView(this).apply {
             isFillViewport = true
@@ -588,10 +626,8 @@ class MainActivity : Activity() {
         val hero = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(8), dp(22), dp(8), dp(16))
-            background = android.graphics.drawable.GradientDrawable(
-                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(249, 252, 255), Color.rgb(231, 241, 255), Color.rgb(211, 230, 255))
-            ).apply { cornerRadius = dp(30).toFloat() }
+            background = createHomeWaveBackground()
+            clipToOutline = true
         }
         val heroTop = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
