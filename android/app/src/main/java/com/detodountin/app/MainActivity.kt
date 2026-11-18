@@ -381,7 +381,8 @@ class MainActivity : Activity() {
                 @keyframes dttCartPulse{0%{transform:scale(1)}45%{transform:scale(1.13)}100%{transform:scale(1)}}
                 .dtt-cart-pulse{animation:dttCartPulse .32s ease!important}
                 .dtt-native-press{transition:transform .16s ease,opacity .16s ease!important}
-                .dtt-native-press:active{transform:scale(.97)!important;opacity:.9!important}
+                .dtt-native-press:active,.hero-actions .button:active,.add-button:active,.full-button:active,.dtt-home-featured-all:active{transform:scale(.97)!important;opacity:.9!important}
+                .hero-actions .button,.add-button,.full-button,.dtt-home-featured-all{transition:transform .16s ease,opacity .16s ease,box-shadow .16s ease!important}
                 .filters{display:flex!important;flex-direction:column!important;gap:10px!important}
                 .search-box,.select-box,.price-filter{width:100%!important;box-sizing:border-box!important}
                 .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important}
@@ -424,6 +425,13 @@ class MainActivity : Activity() {
                 if(!button)return;
                 var badge=button.querySelector('.dtt-floating-cart-badge');
                 var count=dttCartCount();
+                var previous=Number(button.dataset.count||'-1');
+                if(previous>=0&&previous!==count){
+                  button.classList.remove('dtt-cart-pulse');
+                  void button.offsetWidth;
+                  button.classList.add('dtt-cart-pulse');
+                }
+                button.dataset.count=String(count);
                 if(badge){badge.textContent=count>99?'99+':String(count);badge.style.display=count>0?'flex':'none';}
                 button.setAttribute('aria-label',count>0?'Abrir carrito, '+count+' artículos':'Abrir carrito');
               }
@@ -457,6 +465,11 @@ class MainActivity : Activity() {
                 var hero=document.querySelector('.hero');
                 var catalog=document.getElementById('catalogo');
                 if(!hero||!catalog)return;
+                var intro=hero.querySelector('.hero-copy p');
+                if(intro&&!intro.dataset.dttCopy){
+                  intro.textContent='Compra productos para tu hogar o solicita un taxi en La Habana. Coordina tu pedido o viaje por WhatsApp de forma rápida y sencilla.';
+                  intro.dataset.dttCopy='true';
+                }
                 var source=Array.prototype.slice.call(catalog.querySelectorAll('.product-card')).slice(0,4);
                 var section=document.getElementById('dtt-home-featured');
                 if(source.length===0){if(section)section.style.display='none';return;}
