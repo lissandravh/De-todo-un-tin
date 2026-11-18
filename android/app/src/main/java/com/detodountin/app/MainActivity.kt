@@ -460,8 +460,9 @@ class MainActivity : Activity() {
                   window.addEventListener('dtt-cart-changed',dttUpdateFloatingCart);
                 }
               }
+              window.__dttHomeMode=${homeFlag};
               function dttRenderHomeFeatured(){
-                if(!${homeFlag})return;
+                if(!window.__dttHomeMode)return;
                 var hero=document.querySelector('.hero');
                 var catalog=document.getElementById('catalogo');
                 if(!hero||!catalog)return;
