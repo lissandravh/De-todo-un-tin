@@ -347,6 +347,25 @@ class MainActivity : Activity() {
             Screen.TRANSPORTS -> "CONOCE NUESTROS SERVICIOS"
             Screen.PAYMENTS -> "OPCIONES PARA TU PEDIDO"
         }
+        val isHome = currentScreen == Screen.HOME
+        topBar.background = if (isHome) android.graphics.drawable.GradientDrawable().apply {
+            setColor(Color.WHITE)
+        } else android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+            intArrayOf(BRAND_DARK, BRAND_BLUE)
+        )
+        topTitle.setTextColor(if (isHome) BRAND_DARK else Color.WHITE)
+        topSubtitle.setTextColor(if (isHome) BRAND_BLUE else Color.rgb(220, 232, 255))
+        (topBar.getChildAt(0) as? FrameLayout)?.background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.OVAL
+            setColor(if (isHome) Color.rgb(239, 245, 255) else Color.WHITE)
+        }
+        (topBar.getChildAt(2) as? TextView)?.background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.OVAL
+            setColor(BRAND_BLUE)
+            setStroke(dp(1), Color.rgb(215, 230, 255))
+        }
+        (topBar.getChildAt(2) as? TextView)?.setTextColor(Color.WHITE)
         buildBottomNavigation()
     }
 
@@ -758,31 +777,35 @@ class MainActivity : Activity() {
         val screenCss = when (currentScreen) {
             Screen.HOME -> """
                 #catalogo{display:none!important;}
-                html,body{height:100%!important;max-height:100%!important;overflow:hidden!important;overscroll-behavior:none!important;}
-                .hero{position:fixed!important;inset:0!important;z-index:5!important;width:100%!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;box-sizing:border-box!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;justify-content:space-evenly!important;align-items:stretch!important;gap:5px!important;padding:clamp(10px,2.2dvh,18px) 20px!important;border-radius:0!important;background:linear-gradient(115deg,#0b2b66 0%,#1245a5 60%,#1c63dc 100%)!important;color:#fff!important;}
-                .hero-copy{width:100%!important;max-width:720px!important;margin:0 auto!important;flex:0 0 auto!important;}
-                .hero .eyebrow{font-size:clamp(9px,1.7dvh,11px)!important;letter-spacing:.12em!important;}
-                .hero h1{font-size:clamp(29px,6.4vw,36px)!important;line-height:1.04!important;margin:8px 0 10px!important;color:#fff!important;}
-                .hero h1 em{color:#a9caff!important;}
-                .hero p{font-size:clamp(11px,1.9dvh,13px)!important;line-height:1.42!important;color:#d8e5ff!important;margin:0 0 13px!important;}
-                .hero-art{display:flex!important;align-self:center!important;justify-content:center!important;align-items:center!important;width:100%!important;height:clamp(112px,20dvh,150px)!important;min-height:0!important;margin:0 auto!important;max-width:210px!important;flex:0 1 auto!important;transform:none!important;}
-                .circle-one{width:clamp(128px,25dvh,170px)!important;height:clamp(128px,25dvh,170px)!important;}
-                .circle-two{width:clamp(100px,19dvh,132px)!important;height:clamp(100px,19dvh,132px)!important;}
-                .art-card{width:clamp(126px,34vw,158px)!important;height:clamp(112px,19dvh,140px)!important;border-radius:19px!important;transform:rotate(3deg)!important;}
+                html,body{height:100%!important;max-height:100%!important;overflow:hidden!important;background:#f7f9ff!important;}
+                body{padding:0!important;}
+                .hero{position:fixed!important;inset:0!important;z-index:5!important;width:100%!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;box-sizing:border-box!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-items:stretch!important;gap:0!important;padding:clamp(18px,3dvh,28px) 20px 12px!important;border-radius:0!important;background:radial-gradient(ellipse at 15% 38%,#e7f1ff 0%,#f7f9ff 56%,#dceaff 100%)!important;color:#0b2d68!important;}
+                .hero::before{content:''!important;position:absolute!important;left:-12%!important;right:-12%!important;top:18%!important;height:23%!important;border-radius:50%!important;background:linear-gradient(110deg,#d7e8ff,#f8fbff)!important;z-index:-1!important;}
+                .hero-copy{position:relative!important;z-index:2!important;width:67%!important;max-width:720px!important;margin:18% 0 0!important;flex:0 0 auto!important;}
+                .hero .eyebrow{font-size:clamp(9px,1.7dvh,11px)!important;letter-spacing:.12em!important;color:#155eef!important;}
+                .hero h1{font-size:clamp(28px,7.2vw,39px)!important;line-height:1.04!important;margin:8px 0 10px!important;color:#0b2d68!important;}
+                .hero h1 em{color:#155eef!important;}
+                .hero p{font-size:clamp(13px,3.5vw,17px)!important;line-height:1.35!important;color:#183b75!important;margin:0!important;}
+                .hero-art{position:absolute!important;z-index:1!important;right:1%!important;top:21%!important;display:flex!important;justify-content:center!important;align-items:center!important;width:48%!important;height:clamp(145px,27dvh,215px)!important;min-height:0!important;margin:0!important;max-width:250px!important;flex:0 0 auto!important;transform:none!important;}
+                .circle-one{width:clamp(128px,29vw,190px)!important;height:clamp(128px,29vw,190px)!important;background:linear-gradient(145deg,#dceaff,#b9d7ff)!important;}
+                .circle-two{width:clamp(100px,23vw,150px)!important;height:clamp(100px,23vw,150px)!important;}
+                .art-card{width:clamp(126px,35vw,170px)!important;height:clamp(112px,22dvh,155px)!important;border-radius:19px!important;transform:rotate(3deg)!important;box-shadow:0 12px 26px rgba(14,62,140,.2)!important;}
                 .art-card>strong{font-size:clamp(1.7rem,7vw,2.15rem)!important;}
                 .art-goods{gap:8px!important;margin:6px 0!important;}
                 .art-goods span{width:31px!important;height:31px!important;font-size:1.05rem!important;}
                 .art-card small{font-size:.58rem!important;}
                 .sparkle{font-size:1.6rem!important;}
-                .hero-actions{display:flex!important;flex-direction:column!important;gap:10px!important;margin-top:13px!important;}
-                .hero-actions .button{width:100%!important;min-height:clamp(58px,9.2dvh,68px)!important;box-sizing:border-box!important;justify-content:center!important;gap:12px!important;border-radius:16px!important;font-size:clamp(14px,2.2dvh,16px)!important;font-weight:800!important;letter-spacing:.01em!important;box-shadow:0 8px 20px rgba(2,19,55,.18)!important;}
+                .hero-actions{position:absolute!important;z-index:3!important;left:18px!important;right:18px!important;bottom:clamp(112px,19dvh,148px)!important;display:flex!important;flex-direction:row!important;gap:12px!important;margin:0!important;}
+                .hero-actions .button{width:50%!important;min-height:clamp(118px,22dvh,165px)!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:10px!important;border-radius:26px!important;font-size:clamp(16px,4.4vw,21px)!important;line-height:1.12!important;font-weight:800!important;letter-spacing:.01em!important;white-space:normal!important;text-align:center!important;box-shadow:0 9px 22px rgba(2,35,95,.2)!important;}
                 .hero-actions .button svg{display:none!important;}
-                .hero-actions .button::before{font-size:24px!important;line-height:1!important;display:inline-block!important;}
+                .hero-actions .button::before{font-size:clamp(34px,9vw,48px)!important;line-height:1!important;display:block!important;}
                 .hero-actions .button-light::before{content:'🛍️'!important;}
                 .hero-actions .button-outline::before{content:'🚕'!important;}
-                .hero-actions .button-light{background:#fff!important;color:#0b2d68!important;border:2px solid #fff!important;}
-                .hero-actions .button-outline{background:rgba(255,255,255,.12)!important;border:2px solid rgba(255,255,255,.72)!important;color:#fff!important;}
-                @media(max-height:640px){.hero{justify-content:space-between!important;padding-top:7px!important;padding-bottom:7px!important;gap:2px!important}.hero h1{font-size:28px!important;margin:5px 0 7px!important}.hero p{font-size:10.5px!important;line-height:1.3!important;margin-bottom:7px!important}.hero-art{height:94px!important}.art-card{height:88px!important}.hero-actions{gap:7px!important;margin-top:6px!important}.hero-actions .button{min-height:52px!important}}
+                .hero-actions .button-light{background:linear-gradient(145deg,#1684ff,#0756d8)!important;color:#fff!important;border:0!important;}
+                .hero-actions .button-outline{background:linear-gradient(145deg,#0b4eaa,#082b66)!important;border:0!important;color:#fff!important;}
+                .hero::after{content:'⭐ ¿Por qué elegirnos?\\A 🛡 Compra segura     ⚡ Entrega confiable     🎧 Atención personalizada'!important;white-space:pre-wrap!important;position:absolute!important;left:18px!important;right:18px!important;bottom:10px!important;height:88px!important;box-sizing:border-box!important;padding:12px 8px!important;border-radius:24px!important;background:linear-gradient(135deg,#eaf2ff,#f7f9ff)!important;color:#0b2d68!important;text-align:center!important;font-size:clamp(10px,2.8vw,13px)!important;line-height:1.65!important;font-weight:700!important;display:block!important;}
+                @media(max-height:700px){.hero{padding-top:8px!important}.hero-copy{margin-top:13%!important}.hero h1{font-size:27px!important;margin:5px 0 7px!important}.hero p{font-size:12px!important}.hero-art{top:17%!important;height:130px!important}.hero-actions{bottom:112px!important}.hero-actions .button{min-height:105px!important;border-radius:20px!important;font-size:15px!important}.hero::after{height:88px!important;font-size:10px!important}}
+                @media(max-width:360px){.hero-copy{width:72%!important}.hero-art{right:-3%!important;width:44%!important}.hero-actions{left:12px!important;right:12px!important;gap:8px!important}.hero-actions .button{font-size:14px!important}}
             """.trimIndent()
             Screen.CATALOG -> """
                 .hero{display:none!important;}
