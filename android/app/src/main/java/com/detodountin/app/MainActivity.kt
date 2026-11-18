@@ -95,15 +95,13 @@ class MainActivity : Activity() {
                 shape = android.graphics.drawable.GradientDrawable.OVAL
                 setColor(Color.WHITE)
             }
-            addView(TextView(this@MainActivity).apply {
-                text = "☰"
-                textSize = 25f
-                gravity = Gravity.CENTER
-                setTextColor(Color.WHITE)
-                setTypeface(null, android.graphics.Typeface.BOLD)
+            addView(ImageView(this@MainActivity).apply {
+                setImageResource(com.detodountin.app.R.drawable.ic_store_logo)
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                setPadding(dp(4), dp(4), dp(4), dp(4))
             }, FrameLayout.LayoutParams(-1, -1))
         }
-        topBar.addView(logoBubble, LinearLayout.LayoutParams(dp(42), dp(42)))\n        logoBubble.setOnClickListener { showNavigationMenu(logoBubble) }
+        topBar.addView(logoBubble, LinearLayout.LayoutParams(dp(42), dp(42)))\n        logoBubble.setOnClickListener { navigateHome() }
         val heading = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
@@ -350,43 +348,50 @@ class MainActivity : Activity() {
             Screen.TRANSPORTS -> "CONOCE NUESTROS SERVICIOS"
             Screen.PAYMENTS -> "OPCIONES PARA TU PEDIDO"
         }
-        topBar.background = android.graphics.drawable.GradientDrawable(
+        val isHome = currentScreen == Screen.HOME
+        topBar.background = if (isHome) android.graphics.drawable.GradientDrawable().apply {
+            setColor(Color.WHITE)
+        } else android.graphics.drawable.GradientDrawable(
             android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
             intArrayOf(BRAND_DARK, BRAND_BLUE)
-        ).apply {
-            cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, dp(22).toFloat(), dp(22).toFloat(), dp(22).toFloat(), dp(22).toFloat())
-        }
-        topTitle.setTextColor(Color.WHITE)
-        topSubtitle.setTextColor(Color.rgb(220, 232, 255))
+        )
+        topTitle.setTextColor(if (isHome) BRAND_DARK else Color.WHITE)
+        topSubtitle.setTextColor(if (isHome) BRAND_BLUE else Color.rgb(220, 232, 255))
         (topBar.getChildAt(0) as? FrameLayout)?.background = android.graphics.drawable.GradientDrawable().apply {
-            shape = android.graphics.drawable.GradientDrawable.OVAL
-            setColor(Color.WHITE)
+            cornerRadius = dp(11).toFloat()
+            setColor(Color.rgb(234, 242, 255))
         }
         (topBar.getChildAt(2) as? TextView)?.background = android.graphics.drawable.GradientDrawable().apply {
             shape = android.graphics.drawable.GradientDrawable.OVAL
-            setColor(Color.argb(38, 255, 255, 255))
-            setStroke(dp(1), Color.argb(100, 255, 255, 255))
+            setColor(BRAND_BLUE)
+            setStroke(dp(1), Color.rgb(215, 230, 255))
         }
         (topBar.getChildAt(2) as? TextView)?.setTextColor(Color.WHITE)
         buildBottomNavigation()
     }
 
+    private fun hideNativePanels() {
+        homePanel.visibility = View.GONE
+        taxiPanel.visibility = View.GONE
+        infoPanel.visibility = View.GONE
+    }
+
     private fun navigateHome() {
         currentScreen = Screen.HOME
         errorPanel.visibility = View.GONE
-        taxiPanel.visibility = View.GONE
-        infoPanel.visibility = View.GONE
-        webView.visibility = View.VISIBLE
+        splashPanel.visibility = View.GONE
+        hideNativePanels()
+        webView.visibility = View.GONE
+        homePanel.visibility = View.VISIBLE
+        progress.visibility = View.GONE
         updateNativeChrome()
-        if (webView.url.orEmpty().substringBefore("#").trimEnd('/') != HOME_URL.trimEnd('/')) webView.loadUrl(HOME_URL)
-        else applyAndroidPresentation()
     }
 
     private fun navigateCatalog() {
         currentScreen = Screen.CATALOG
         errorPanel.visibility = View.GONE
-        taxiPanel.visibility = View.GONE
-        infoPanel.visibility = View.GONE
+        splashPanel.visibility = View.GONE
+        hideNativePanels()
         webView.visibility = View.VISIBLE
         updateNativeChrome()
         if (webView.url.orEmpty().substringBefore("#").trimEnd('/') != HOME_URL.trimEnd('/')) webView.loadUrl(HOME_URL)
@@ -397,8 +402,8 @@ class MainActivity : Activity() {
         currentScreen = Screen.TAXI
         errorPanel.visibility = View.GONE
         splashPanel.visibility = View.GONE
+        hideNativePanels()
         webView.visibility = View.GONE
-        infoPanel.visibility = View.GONE
         taxiPanel.visibility = View.VISIBLE
         progress.visibility = View.GONE
         updateNativeChrome()
@@ -407,8 +412,8 @@ class MainActivity : Activity() {
     private fun navigateCart() {
         currentScreen = Screen.CART
         errorPanel.visibility = View.GONE
-        taxiPanel.visibility = View.GONE
-        infoPanel.visibility = View.GONE
+        splashPanel.visibility = View.GONE
+        hideNativePanels()
         webView.visibility = View.VISIBLE
         updateNativeChrome()
         if (!webView.url.orEmpty().startsWith(CART_URL)) webView.loadUrl(CART_URL) else applyAndroidPresentation()
@@ -418,8 +423,8 @@ class MainActivity : Activity() {
         currentScreen = Screen.INFO
         errorPanel.visibility = View.GONE
         splashPanel.visibility = View.GONE
+        hideNativePanels()
         webView.visibility = View.GONE
-        taxiPanel.visibility = View.GONE
         infoPanel.visibility = View.VISIBLE
         progress.visibility = View.GONE
         updateNativeChrome()
@@ -427,8 +432,7 @@ class MainActivity : Activity() {
 
     private fun openInfoRoute(screen: Screen, url: String) {
         currentScreen = screen
-        infoPanel.visibility = View.GONE
-        taxiPanel.visibility = View.GONE
+        hideNativePanels()
         errorPanel.visibility = View.GONE
         webView.visibility = View.VISIBLE
         updateNativeChrome()
@@ -969,7 +973,7 @@ class MainActivity : Activity() {
     }
 
     private fun applyAndroidPresentation() {
-        if (currentScreen == Screen.TAXI || currentScreen == Screen.INFO) return
+        if (currentScreen == Screen.HOME || currentScreen == Screen.TAXI || currentScreen == Screen.INFO) return
         val catalogFlag = currentScreen == Screen.CATALOG
         val screenCss = when (currentScreen) {
             Screen.HOME -> """
