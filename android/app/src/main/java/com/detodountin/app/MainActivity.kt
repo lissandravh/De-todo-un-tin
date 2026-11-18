@@ -745,6 +745,37 @@ class MainActivity : Activity() {
         return scroll
     }
 
+    private fun createInfoGlyph(kind: String): View = object : View(this) {
+        private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        override fun onDraw(canvas: android.graphics.Canvas) {
+            super.onDraw(canvas)
+            val s = minOf(width, height) / 100f
+            canvas.save()
+            canvas.translate((width - 100f*s)/2f, (height - 100f*s)/2f)
+            canvas.scale(s,s)
+            p.style = android.graphics.Paint.Style.FILL
+            p.color = Color.rgb(226,239,255)
+            canvas.drawCircle(50f,50f,49f,p)
+            if(kind=="taxi"){
+                p.color=Color.rgb(255,184,0)
+                canvas.drawRoundRect(12f,47f,88f,76f,12f,12f,p)
+                val roof=android.graphics.Path().apply{moveTo(27f,48f);lineTo(39f,27f);quadTo(43f,22f,50f,22f);lineTo(67f,22f);quadTo(73f,22f,77f,31f);lineTo(84f,48f);close()}
+                canvas.drawPath(roof,p)
+                p.color=Color.rgb(18,69,139); canvas.drawRoundRect(43f,29f,64f,44f,4f,4f,p)
+                p.color=Color.WHITE;canvas.drawCircle(30f,76f,10f,p);canvas.drawCircle(72f,76f,10f,p)
+                p.color=Color.rgb(28,45,67);canvas.drawCircle(30f,76f,5f,p);canvas.drawCircle(72f,76f,5f,p)
+                p.color=Color.rgb(18,69,139);canvas.drawRoundRect(43f,12f,58f,22f,3f,3f,p)
+            }else{
+                p.color=Color.rgb(17,92,205)
+                val card=android.graphics.Path().apply{moveTo(16f,30f);quadTo(16f,22f,24f,22f);lineTo(78f,22f);quadTo(86f,22f,86f,30f);lineTo(86f,72f);quadTo(86f,80f,78f,80f);lineTo(24f,80f);quadTo(16f,80f,16f,72f);close()}
+                canvas.drawPath(card,p)
+                p.color=Color.rgb(255,190,38);canvas.drawRect(16f,36f,86f,49f,p)
+                p.color=Color.WHITE;canvas.drawRoundRect(26f,60f,48f,66f,2f,2f,p);canvas.drawCircle(72f,65f,5f,p)
+            }
+            canvas.restore()
+        }
+    }
+
     private fun createInfoPanel(): LinearLayout {
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -789,15 +820,8 @@ class MainActivity : Activity() {
                 elevation = dp(2).toFloat()
                 setOnClickListener { action() }
             }
-            card.addView(TextView(this).apply {
-                text = icon
-                textSize = 29f
-                gravity = Gravity.CENTER
-                background = android.graphics.drawable.GradientDrawable().apply {
-                    setColor(Color.rgb(234, 242, 255))
-                    cornerRadius = dp(13).toFloat()
-                }
-            }, LinearLayout.LayoutParams(dp(54), dp(54)))
+            val glyph = if (title == "Transportes") "taxi" else "payment"
+            card.addView(createInfoGlyph(glyph), LinearLayout.LayoutParams(dp(82), dp(82)))
             val copy = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(dp(13), 0, dp(5), 0)
@@ -821,7 +845,7 @@ class MainActivity : Activity() {
                 setTextColor(BRAND_BLUE)
                 gravity = Gravity.CENTER
             }, LinearLayout.LayoutParams(dp(25), -1))
-            panel.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) })
+            panel.addView(card, LinearLayout.LayoutParams(-1, dp(126)).apply { bottomMargin = dp(14) })
         }
         infoButton("🚕", "Transportes", "Taxi, carga pesada y mudanzas") {
             openInfoRoute(Screen.TRANSPORTS, TRANSPORTS_URL)
@@ -1211,6 +1235,10 @@ class MainActivity : Activity() {
                 a,button,input,select,textarea{-webkit-tap-highlight-color:transparent}
                 .dtt-floating-cart{display:none!important}
                 .section-heading{flex-wrap:wrap!important}
+                .dtt-category-chips{display:flex!important;gap:8px!important;overflow-x:auto!important;white-space:nowrap!important;padding:1px 0 5px!important;scrollbar-width:none!important}
+                .dtt-category-chips::-webkit-scrollbar{display:none!important}
+                .dtt-category-chip{flex:0 0 auto!important;border:1px solid #e1e9f6!important;background:#fff!important;color:#253b60!important;border-radius:22px!important;padding:9px 14px!important;font-size:12px!important;font-weight:700!important}
+                .dtt-category-chip.active{background:#0878ed!important;color:#fff!important;border-color:#0878ed!important;box-shadow:0 4px 10px rgba(8,120,237,.18)!important}
                 .filters{min-width:0!important}
                 .checkout-layout,.cart-layout{display:flex!important;flex-direction:column!important;gap:14px!important}
                 .checkout-form{min-width:0!important;width:100%!important}
@@ -1230,6 +1258,26 @@ class MainActivity : Activity() {
               `;
               function dttRemoveFloatingCart(){var old=document.getElementById('dtt-floating-cart');if(old)old.remove();}
               dttRemoveFloatingCart();
+              if(${catalogFlag}){
+                var select=document.querySelector('.select-box select');
+                if(select&&!document.querySelector('.dtt-category-chips')){
+                  var chips=document.createElement('div');chips.className='dtt-category-chips';
+                  Array.from(select.options).forEach(function(option,index){
+                    var chip=document.createElement('button');chip.type='button';chip.textContent=index===0?'Todos':option.textContent;
+                    chip.className='dtt-category-chip'+(option.value===select.value?' active':'');
+                    chip.addEventListener('click',function(){
+                      select.value=option.value;
+                      select.dispatchEvent(new Event('change',{bubbles:true}));
+                      chips.querySelectorAll('button').forEach(function(b){b.classList.remove('active')});
+                      chip.classList.add('active');
+                    });
+                    chips.appendChild(chip);
+                  });
+                  select.closest('.select-box').style.display='none';
+                  var searchBox=document.querySelector('.search-box');
+                  if(searchBox)searchBox.insertAdjacentElement('afterend',chips);
+                }
+              }
               if(window.AndroidNavigation&&!window.__dttAndroidHooks){
                 window.__dttAndroidHooks=true;
                 document.addEventListener('click',function(event){
