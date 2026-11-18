@@ -367,6 +367,9 @@ class MainActivity : Activity() {
             setStroke(dp(1), Color.rgb(215, 230, 255))
         }
         (topBar.getChildAt(2) as? TextView)?.setTextColor(Color.WHITE)
+        window.statusBarColor = if (isHome) Color.WHITE else BRAND_DARK
+        window.decorView.systemUiVisibility =
+            (if (isHome) View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR else 0) or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         buildBottomNavigation()
     }
 
@@ -1044,6 +1047,23 @@ class MainActivity : Activity() {
                 .summary-card{padding:17px!important;box-shadow:0 6px 18px rgba(18,46,91,.07)!important;}
                 .summary-total strong{font-size:20px!important;}
                 .button.full-button{min-height:48px!important;}
+                .checkout-layout{display:flex!important;flex-direction:column!important;gap:14px!important;width:100%!important;min-width:0!important;}
+                .checkout-form{width:100%!important;min-width:0!important;display:flex!important;flex-direction:column!important;gap:14px!important;}
+                .form-card{width:100%!important;min-width:0!important;box-sizing:border-box!important;padding:clamp(14px,4vw,21px)!important;border:1px solid #e3e9f2!important;border-radius:18px!important;background:#fff!important;box-shadow:0 5px 18px rgba(18,46,91,.07)!important;}
+                .form-card h2{font-size:18px!important;color:#0b2d68!important;margin:0 0 16px!important;}
+                .form-card label{min-width:0!important;font-size:13px!important;line-height:1.45!important;gap:7px!important;}
+                .form-card input:not([type=checkbox]):not([type=radio]),.form-card select,.form-card textarea{width:100%!important;max-width:100%!important;min-width:0!important;min-height:46px!important;box-sizing:border-box!important;border:1px solid #dce6f5!important;border-radius:12px!important;background:#fbfdff!important;padding:11px 12px!important;font-size:14px!important;}
+                .privacy-note{font-size:12px!important;line-height:1.55!important;color:#6b7890!important;}
+                .product-detail{display:flex!important;flex-direction:column!important;gap:20px!important;width:100%!important;min-width:0!important;background:#fff!important;border:1px solid #e3e9f2!important;border-radius:20px!important;overflow:hidden!important;box-shadow:0 8px 24px rgba(18,46,91,.08)!important;}
+                .product-detail-image{width:100%!important;min-width:0!important;height:clamp(230px,65vw,380px)!important;background:#eaf2ff!important;display:grid!important;place-items:center!important;}
+                .product-detail-image img{width:100%!important;height:100%!important;object-fit:contain!important;}
+                .product-detail-info{padding:18px!important;min-width:0!important;}
+                .product-detail-info h1{font-size:clamp(24px,6vw,34px)!important;color:#0b2d68!important;overflow-wrap:anywhere!important;}
+                .product-detail-description{font-size:14px!important;line-height:1.6!important;color:#6b7890!important;}
+                .product-detail-bottom{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;flex-wrap:wrap!important;margin:18px 0!important;}
+                .product-detail-bottom strong{font-size:24px!important;color:#0b2d68!important;}
+                .product-stock{border-radius:20px!important;background:#eaf2ff!important;color:#155eef!important;padding:7px 11px!important;font-size:12px!important;font-weight:700!important;}
+                @media(min-width:720px){.checkout-layout{display:grid!important;grid-template-columns:minmax(0,1.4fr) minmax(260px,.8fr)!important;align-items:start!important;gap:20px!important}.product-detail{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,.9fr)!important;align-items:center!important}.product-detail-image{height:430px!important}}
             """.trimIndent()
             Screen.TAXI, Screen.INFO, Screen.TRANSPORTS, Screen.PAYMENTS -> """
                 .inner-page{width:100%!important;max-width:900px!important;margin:0 auto!important;padding:22px 14px 34px!important;}
@@ -1146,7 +1166,7 @@ class MainActivity : Activity() {
                 path == "/transportes" -> currentScreen = Screen.TRANSPORTS
                 path == "/informacion" -> currentScreen = Screen.PAYMENTS
                 path.startsWith("/producto/") -> currentScreen = Screen.CATALOG
-                path == "/" && currentScreen != Screen.CATALOG -> currentScreen = Screen.HOME
+                path == "/" && currentScreen == Screen.HOME -> currentScreen = Screen.HOME
             }
             applyAndroidPresentation()
         }
