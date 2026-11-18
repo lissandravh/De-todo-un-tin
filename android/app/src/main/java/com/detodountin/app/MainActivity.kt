@@ -717,7 +717,7 @@ class MainActivity : Activity() {
             setPadding(dp(18), dp(8), dp(18), dp(8))
             background = createHomeWaveBackground()
         }
-        scroll.addView(page, android.widget.ScrollView.LayoutParams(-1, -2))
+        scroll.addView(page, android.view.ViewGroup.LayoutParams(-1, -2))
 
         val heroTop = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
