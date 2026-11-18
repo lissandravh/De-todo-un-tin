@@ -117,7 +117,7 @@ class MainActivity : Activity() {
                 setPadding(dp(4), dp(4), dp(4), dp(4))
             }, FrameLayout.LayoutParams(-1, -1))
         }
-        topBar.addView(headerLogo, LinearLayout.LayoutParams(dp(42), dp(42)))
+        topBar.addView(headerLogo, LinearLayout.LayoutParams(dp(54), dp(54)))
         headerLogo.setOnClickListener { navigateHome() }
         // Acceso discreto: mantener pulsado el logotipo en Inicio abre el panel.
         // La autorización real sigue dependiendo del rol admin validado por Supabase.
@@ -161,8 +161,22 @@ class MainActivity : Activity() {
             }
             setOnClickListener { navigateCart() }
         }
-        topBar.addView(headerCart, LinearLayout.LayoutParams(dp(44), dp(44)))
-        root.addView(topBar, LinearLayout.LayoutParams(-1, dp(62)))
+        val cartHolder = FrameLayout(this)
+        cartHolder.addView(headerCart, FrameLayout.LayoutParams(dp(50), dp(50), Gravity.CENTER))
+        cartHolder.addView(TextView(this).apply {
+            text = "2"
+            textSize = 11f
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(Color.rgb(245, 55, 55))
+                setStroke(dp(1), Color.WHITE)
+            }
+        }, FrameLayout.LayoutParams(dp(22), dp(22), Gravity.TOP or Gravity.END))
+        topBar.addView(cartHolder, LinearLayout.LayoutParams(dp(54), dp(54)))
+        root.addView(topBar, LinearLayout.LayoutParams(-1, dp(74)))
 
         progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
             isIndeterminate = false
@@ -602,7 +616,7 @@ class MainActivity : Activity() {
                 val rect = android.graphics.RectF(bounds)
                 val w = rect.width()
                 val h = rect.height()
-                val radius = dp(30).toFloat()
+                val radius = 0f
 
                 // Base azul hielo: evita el aspecto blanco y plano de la versión anterior.
                 paint.shader = android.graphics.LinearGradient(
@@ -695,31 +709,29 @@ class MainActivity : Activity() {
         val scroll = android.widget.ScrollView(this).apply {
             isFillViewport = true
             isVerticalScrollBarEnabled = false
-            setBackgroundColor(Color.rgb(247, 250, 255))
+            overScrollMode = View.OVER_SCROLL_NEVER
+            setBackgroundColor(Color.rgb(244, 248, 255))
         }
         val page = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(10), dp(16), dp(18))
-            setBackgroundColor(Color.rgb(247, 250, 255))
-        }
-        scroll.addView(page)
-
-        val hero = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(8), dp(22), dp(8), dp(16))
+            setPadding(dp(18), dp(8), dp(18), dp(8))
             background = createHomeWaveBackground()
-            clipToOutline = true
         }
+        scroll.addView(page, android.widget.ScrollView.LayoutParams(-1, -2))
+
         val heroTop = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(2), dp(8), dp(2), dp(12))
+            setPadding(dp(2), dp(8), 0, dp(5))
         }
-        val copy = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val copy = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
         copy.addView(TextView(this).apply {
             text = "¡BIENVENIDO!"
             textSize = 11f
-            letterSpacing = .13f
+            letterSpacing = .12f
             setTextColor(BRAND_BLUE)
             setTypeface(null, android.graphics.Typeface.BOLD)
         })
@@ -728,53 +740,34 @@ class MainActivity : Activity() {
             textSize = 30f
             setTextColor(BRAND_DARK)
             setTypeface(null, android.graphics.Typeface.BOLD)
-            setPadding(0, dp(8), 0, dp(7))
+            setPadding(0, dp(7), 0, dp(5))
         })
         copy.addView(TextView(this).apply {
             text = "Todo lo que buscas, más cerca de ti"
             textSize = 16f
-            setTextColor(Color.rgb(35, 65, 112))
-            setLineSpacing(dp(3).toFloat(), 1f)
+            setTextColor(Color.rgb(18, 49, 101))
+            setLineSpacing(dp(2).toFloat(), 1f)
         })
-        heroTop.addView(copy, LinearLayout.LayoutParams(0, -2, 1f))
-        val logoCard = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            background = rounded(Color.WHITE, 24)
-            elevation = dp(10).toFloat()
-            rotation = 2f
-            setPadding(dp(8), dp(10), dp(8), dp(10))
-        }
-        logoCard.addView(ImageView(this).apply {
-            setImageResource(com.detodountin.app.R.drawable.ic_store_logo)
-            scaleType = ImageView.ScaleType.FIT_CENTER
-        }, LinearLayout.LayoutParams(dp(90), dp(90)))
-        logoCard.addView(TextView(this).apply {
-            text = "DE TODO UN TIN"
-            textSize = 9f
-            gravity = Gravity.CENTER
-            setTextColor(BRAND_DARK)
-            setTypeface(null, android.graphics.Typeface.BOLD)
-        })
-        heroTop.addView(logoCard, LinearLayout.LayoutParams(dp(124), dp(142)).apply { leftMargin = dp(8) })
-        hero.addView(heroTop)
+        heroTop.addView(copy, LinearLayout.LayoutParams(0, dp(190), 1f))
+        heroTop.addView(createHomeShoppingCartArt(), LinearLayout.LayoutParams(dp(174), dp(190)))
+        page.addView(heroTop, LinearLayout.LayoutParams(-1, dp(194)))
 
         val actions = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            setPadding(0, dp(18), 0, dp(16))
+            setPadding(0, dp(5), 0, dp(15))
         }
         fun actionCard(title: String, kind: String, dark: Boolean, action: () -> Unit) {
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                setPadding(dp(8), dp(17), dp(8), dp(16))
+                setPadding(dp(7), dp(15), dp(7), dp(13))
                 background = android.graphics.drawable.GradientDrawable(
                     android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                    if (dark) intArrayOf(Color.rgb(11, 54, 126), Color.rgb(4, 31, 80))
-                    else intArrayOf(Color.rgb(18, 133, 255), Color.rgb(5, 79, 210))
-                ).apply { cornerRadius = dp(27).toFloat() }
-                elevation = dp(8).toFloat()
+                    if (dark) intArrayOf(Color.rgb(11, 53, 125), Color.rgb(2, 29, 75))
+                    else intArrayOf(Color.rgb(19, 132, 255), Color.rgb(0, 82, 218))
+                ).apply { cornerRadius = dp(30).toFloat() }
+                elevation = dp(7).toFloat()
                 isClickable = true
                 isFocusable = true
                 setOnClickListener { action() }
@@ -782,16 +775,16 @@ class MainActivity : Activity() {
             card.addView(createHomeIcon(kind), LinearLayout.LayoutParams(dp(78), dp(78)))
             card.addView(TextView(this).apply {
                 text = title
-                textSize = 19f
+                textSize = 20f
                 gravity = Gravity.CENTER
                 setTextColor(Color.WHITE)
                 setTypeface(null, android.graphics.Typeface.BOLD)
-                setPadding(0, dp(7), 0, dp(11))
+                setPadding(0, dp(4), 0, dp(10))
                 setLineSpacing(dp(1).toFloat(), 1f)
             })
             card.addView(TextView(this).apply {
                 text = "›"
-                textSize = 26f
+                textSize = 29f
                 gravity = Gravity.CENTER
                 setTextColor(BRAND_DARK)
                 background = android.graphics.drawable.GradientDrawable().apply {
@@ -799,18 +792,18 @@ class MainActivity : Activity() {
                     setColor(Color.WHITE)
                 }
             }, LinearLayout.LayoutParams(dp(40), dp(40)))
-            actions.addView(card, LinearLayout.LayoutParams(0, dp(212), 1f).apply {
+            actions.addView(card, LinearLayout.LayoutParams(0, dp(210), 1f).apply {
                 if (dark) leftMargin = dp(7) else rightMargin = dp(7)
             })
         }
         actionCard("Explorar\nCatálogo", "bag", false) { navigateCatalog() }
         actionCard("Solicitar\nTaxi", "taxi", true) { navigateTaxi() }
-        hero.addView(actions)
+        page.addView(actions, LinearLayout.LayoutParams(-1, dp(225)))
 
         val benefits = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(14), dp(16), dp(14), dp(17))
-            background = rounded(Color.rgb(238, 244, 255), 24)
+            setPadding(dp(12), dp(12), dp(12), dp(13))
+            background = rounded(Color.rgb(235, 242, 255), 27)
         }
         benefits.addView(TextView(this).apply {
             text = "⭐  ¿Por qué elegirnos?"
@@ -818,7 +811,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             setTextColor(BRAND_DARK)
             setTypeface(null, android.graphics.Typeface.BOLD)
-            setPadding(0, 0, 0, dp(15))
+            setPadding(0, 0, 0, dp(10))
         })
         val benefitRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -829,11 +822,11 @@ class MainActivity : Activity() {
             val col = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                setPadding(dp(4), 0, dp(4), 0)
+                setPadding(dp(3), 0, dp(3), 0)
             }
             col.addView(TextView(this).apply {
                 text = item.first
-                textSize = 27f
+                textSize = 26f
                 gravity = Gravity.CENTER
             })
             col.addView(TextView(this).apply {
@@ -841,28 +834,107 @@ class MainActivity : Activity() {
                 textSize = 12.5f
                 gravity = Gravity.CENTER
                 setTextColor(BRAND_DARK)
-                setPadding(0, dp(6), 0, 0)
-                setLineSpacing(dp(2).toFloat(), 1f)
+                setPadding(0, dp(3), 0, 0)
+                setLineSpacing(dp(1).toFloat(), 1f)
             })
             benefitRow.addView(col, LinearLayout.LayoutParams(0, -2, 1f))
             if (index < 2) benefitRow.addView(View(this).apply {
-                setBackgroundColor(Color.rgb(147, 181, 238))
+                setBackgroundColor(Color.rgb(145, 179, 238))
             }, LinearLayout.LayoutParams(dp(1), dp(54)))
         }
         benefits.addView(benefitRow)
-        page.addView(hero, LinearLayout.LayoutParams(-1, -2))
-        page.addView(benefits, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        page.addView(benefits, LinearLayout.LayoutParams(-1, dp(137)).apply { topMargin = dp(1) })
+
         page.addView(TextView(this).apply {
             text = "Todo lo que buscas, más cerca"
-            textSize = 12f
+            textSize = 11.5f
             gravity = Gravity.CENTER
             setTextColor(BRAND_BLUE)
-            setPadding(0, dp(13), 0, dp(2))
-        })
+            setPadding(0, dp(9), 0, dp(1))
+        }, LinearLayout.LayoutParams(-1, dp(28)))
+
+        val spacer = View(this)
+        page.addView(spacer, LinearLayout.LayoutParams(-1, 0, 1f))
+        val dots = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(0, dp(3), 0, dp(7))
+        }
+        repeat(3) { index ->
+            dots.addView(View(this).apply {
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    shape = android.graphics.drawable.GradientDrawable.OVAL
+                    setColor(if (index == 0) Color.rgb(0, 91, 205) else Color.rgb(166, 194, 235))
+                }
+            }, LinearLayout.LayoutParams(dp(if (index == 0) 10 else 9), dp(if (index == 0) 10 else 9)).apply {
+                leftMargin = dp(5); rightMargin = dp(5)
+            })
+        }
+        page.addView(dots, LinearLayout.LayoutParams(-1, dp(20)))
         return scroll
     }
 
-    private fun createInfoGlyph(kind: String): View = object : View(this) {
+    private fun createHomeShoppingCartArt(): View = object : View(this) {
+        private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        override fun onDraw(canvas: android.graphics.Canvas) {
+            super.onDraw(canvas)
+            val sx = width / 190f
+            val sy = height / 190f
+            canvas.save()
+            canvas.scale(sx, sy)
+            p.style = android.graphics.Paint.Style.FILL
+            p.color = Color.argb(35, 11, 45, 104)
+            canvas.drawOval(20f, 157f, 178f, 181f, p)
+            p.shader = android.graphics.LinearGradient(40f, 35f, 85f, 125f,
+                Color.rgb(255, 190, 20), Color.rgb(242, 139, 0), android.graphics.Shader.TileMode.CLAMP)
+            val yellowBag = android.graphics.Path().apply {
+                moveTo(67f, 52f); lineTo(119f, 52f); lineTo(126f, 127f); lineTo(61f, 127f); close()
+            }
+            canvas.drawPath(yellowBag, p)
+            p.shader = null
+            p.color = Color.rgb(0, 111, 225)
+            val blueBag = android.graphics.Path().apply {
+                moveTo(30f, 65f); lineTo(80f, 65f); lineTo(85f, 132f); lineTo(24f, 132f); close()
+            }
+            canvas.drawPath(blueBag, p)
+            p.style = android.graphics.Paint.Style.STROKE
+            p.strokeWidth = 5f
+            p.strokeCap = android.graphics.Paint.Cap.ROUND
+            p.color = Color.rgb(0, 91, 190)
+            canvas.drawArc(42f, 34f, 68f, 82f, 180f, 180f, false, p)
+            p.color = Color.rgb(196, 121, 0)
+            canvas.drawArc(82f, 24f, 109f, 77f, 180f, 180f, false, p)
+            p.color = Color.rgb(76, 112, 145)
+            p.strokeWidth = 5f
+            val basket = android.graphics.Path().apply {
+                moveTo(20f, 50f); lineTo(155f, 50f); lineTo(133f, 128f); lineTo(44f, 128f); close()
+            }
+            canvas.drawPath(basket, p)
+            p.color = Color.rgb(115, 157, 190)
+            p.strokeWidth = 3f
+            for (x in 43..139 step 19) canvas.drawLine(x.toFloat(), 54f, x - 12f, 124f, p)
+            for (y in listOf(75f, 99f, 123f)) canvas.drawLine(27f, y, 145f - (y - 50f) * .25f, y, p)
+            p.color = Color.rgb(0, 112, 216)
+            p.strokeWidth = 8f
+            p.strokeCap = android.graphics.Paint.Cap.ROUND
+            canvas.drawLine(155f, 51f, 170f, 28f, p)
+            canvas.drawLine(170f, 28f, 184f, 35f, p)
+            p.color = Color.rgb(91, 122, 148)
+            p.strokeWidth = 6f
+            canvas.drawLine(132f, 130f, 119f, 151f, p)
+            canvas.drawLine(119f, 151f, 153f, 151f, p)
+            p.style = android.graphics.Paint.Style.FILL
+            p.color = Color.rgb(55, 73, 90)
+            canvas.drawCircle(67f, 157f, 10f, p)
+            canvas.drawCircle(145f, 157f, 10f, p)
+            p.color = Color.rgb(205, 220, 232)
+            canvas.drawCircle(67f, 157f, 4f, p)
+            canvas.drawCircle(145f, 157f, 4f, p)
+            canvas.restore()
+        }
+    }
+
+        private fun createInfoGlyph(kind: String): View = object : View(this) {
         private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
         override fun onDraw(canvas: android.graphics.Canvas) {
             super.onDraw(canvas)
