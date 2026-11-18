@@ -622,16 +622,31 @@ class MainActivity : Activity() {
         val screenCss = when (currentScreen) {
             Screen.HOME -> """
                 #catalogo{display:none!important;}
-                .hero{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:stretch!important;min-height:calc(100vh - 12px)!important;padding:34px 22px!important;border-radius:0 0 26px 26px!important;background:linear-gradient(115deg,#0b2b66 0%,#1245a5 60%,#1c63dc 100%)!important;color:#fff!important;}
-                .hero-copy{width:100%!important;max-width:720px!important;margin:0 auto!important;}
-                .hero h1{font-size:clamp(34px,9vw,44px)!important;line-height:1.08!important;color:#fff!important;}
+                html,body{height:100%!important;max-height:100%!important;overflow:hidden!important;overscroll-behavior:none!important;}
+                .hero{position:fixed!important;inset:0!important;z-index:5!important;width:100%!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;box-sizing:border-box!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;justify-content:space-evenly!important;align-items:stretch!important;gap:5px!important;padding:clamp(10px,2.2dvh,18px) 20px!important;border-radius:0!important;background:linear-gradient(115deg,#0b2b66 0%,#1245a5 60%,#1c63dc 100%)!important;color:#fff!important;}
+                .hero-copy{width:100%!important;max-width:720px!important;margin:0 auto!important;flex:0 0 auto!important;}
+                .hero .eyebrow{font-size:clamp(9px,1.7dvh,11px)!important;letter-spacing:.12em!important;}
+                .hero h1{font-size:clamp(29px,6.4vw,36px)!important;line-height:1.04!important;margin:8px 0 10px!important;color:#fff!important;}
                 .hero h1 em{color:#a9caff!important;}
-                .hero p{font-size:15px!important;line-height:1.7!important;color:#d8e5ff!important;}
-                .hero-art{display:flex!important;align-self:center!important;margin:22px auto 0!important;max-width:260px!important;transform:scale(.9)!important;}
-                .hero-actions{display:flex!important;flex-direction:column!important;gap:11px!important;margin-top:20px!important;}
-                .hero-actions .button{width:100%!important;min-height:54px!important;justify-content:center!important;border-radius:14px!important;font-weight:800!important;}
-                .hero-actions .button-light{background:#fff!important;color:#0b2d68!important;}
-                .hero-actions .button-outline{background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.55)!important;color:#fff!important;}
+                .hero p{font-size:clamp(11px,1.9dvh,13px)!important;line-height:1.42!important;color:#d8e5ff!important;margin:0 0 13px!important;}
+                .hero-art{display:flex!important;align-self:center!important;justify-content:center!important;align-items:center!important;width:100%!important;height:clamp(112px,20dvh,150px)!important;min-height:0!important;margin:0 auto!important;max-width:210px!important;flex:0 1 auto!important;transform:none!important;}
+                .circle-one{width:clamp(128px,25dvh,170px)!important;height:clamp(128px,25dvh,170px)!important;}
+                .circle-two{width:clamp(100px,19dvh,132px)!important;height:clamp(100px,19dvh,132px)!important;}
+                .art-card{width:clamp(126px,34vw,158px)!important;height:clamp(112px,19dvh,140px)!important;border-radius:19px!important;transform:rotate(3deg)!important;}
+                .art-card>strong{font-size:clamp(1.7rem,7vw,2.15rem)!important;}
+                .art-goods{gap:8px!important;margin:6px 0!important;}
+                .art-goods span{width:31px!important;height:31px!important;font-size:1.05rem!important;}
+                .art-card small{font-size:.58rem!important;}
+                .sparkle{font-size:1.6rem!important;}
+                .hero-actions{display:flex!important;flex-direction:column!important;gap:10px!important;margin-top:13px!important;}
+                .hero-actions .button{width:100%!important;min-height:clamp(58px,9.2dvh,68px)!important;box-sizing:border-box!important;justify-content:center!important;gap:12px!important;border-radius:16px!important;font-size:clamp(14px,2.2dvh,16px)!important;font-weight:800!important;letter-spacing:.01em!important;box-shadow:0 8px 20px rgba(2,19,55,.18)!important;}
+                .hero-actions .button svg{display:none!important;}
+                .hero-actions .button::before{font-size:24px!important;line-height:1!important;display:inline-block!important;}
+                .hero-actions .button-light::before{content:'🛍️'!important;}
+                .hero-actions .button-outline::before{content:'🚕'!important;}
+                .hero-actions .button-light{background:#fff!important;color:#0b2d68!important;border:2px solid #fff!important;}
+                .hero-actions .button-outline{background:rgba(255,255,255,.12)!important;border:2px solid rgba(255,255,255,.72)!important;color:#fff!important;}
+                @media(max-height:640px){.hero{justify-content:space-between!important;padding-top:7px!important;padding-bottom:7px!important;gap:2px!important}.hero h1{font-size:28px!important;margin:5px 0 7px!important}.hero p{font-size:10.5px!important;line-height:1.3!important;margin-bottom:7px!important}.hero-art{height:94px!important}.art-card{height:88px!important}.hero-actions{gap:7px!important;margin-top:6px!important}.hero-actions .button{min-height:52px!important}}
             """.trimIndent()
             Screen.CATALOG -> """
                 .hero{display:none!important;}
