@@ -306,11 +306,43 @@ class MainActivity : Activity() {
 
     private fun applyAndroidPresentation() {
         val screenCss = when (currentScreen) {
-            Screen.HOME -> "#catalogo{display:none!important;} .hero{display:block!important;}"
+            Screen.HOME -> """
+                #catalogo{display:none!important;}
+                .hero{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:stretch!important;box-sizing:border-box!important;min-height:calc(100vh - 10px)!important;padding:34px 22px 30px!important;border-radius:0 0 28px 28px!important;}
+                .hero-copy{width:100%!important;max-width:720px!important;margin:0 auto!important;}
+                .hero h1{font-size:clamp(30px,8vw,39px)!important;line-height:1.12!important;margin:14px 0!important;}
+                .hero p{font-size:15px!important;line-height:1.65!important;max-width:620px!important;}
+                .hero-art{display:flex!important;align-self:center!important;margin:24px auto 0!important;max-width:260px!important;transform:scale(.88)!important;transform-origin:center!important;}
+                .hero-actions{display:flex!important;flex-direction:column!important;gap:12px!important;margin-top:24px!important;}
+                .hero-actions .button{width:100%!important;min-height:54px!important;justify-content:center!important;border-radius:15px!important;font-size:15px!important;}
+            """.trimIndent()
             Screen.CATALOG -> ".hero{display:none!important;} #catalogo{display:block!important;margin-top:8px!important;}"
-            else -> ""
+            Screen.TAXI -> """
+                .taxi-page{max-width:720px!important;margin:0 auto!important;padding:20px 14px 28px!important;}
+                .taxi-page .page-title{margin-bottom:20px!important;}
+                .taxi-page .page-title h1{font-size:29px!important;margin:8px 0!important;}
+                .taxi-page .checkout-layout{display:flex!important;flex-direction:column!important;gap:16px!important;}
+                .taxi-page .checkout-form{display:flex!important;flex-direction:column!important;gap:14px!important;width:100%!important;}
+                .taxi-page .form-card{display:flex!important;flex-direction:column!important;gap:15px!important;padding:17px!important;margin:0!important;border:1px solid #e6edf5!important;border-radius:18px!important;background:#fff!important;box-shadow:0 4px 18px rgba(15,35,70,.06)!important;}
+                .taxi-page .form-card h2{font-size:18px!important;margin:0 0 2px!important;color:#0b3d78!important;}
+                .taxi-page .form-card label:not(.checkbox-label){display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;font-size:14px!important;line-height:1.4!important;font-weight:600!important;color:#24364b!important;}
+                .taxi-page .form-card input:not([type=checkbox]),.taxi-page .form-card select,.taxi-page .form-card textarea{display:block!important;width:100%!important;min-height:52px!important;box-sizing:border-box!important;padding:12px 14px!important;border:1px solid #d7e1ed!important;border-radius:12px!important;background:#fff!important;font-size:16px!important;color:#172b44!important;}
+                .taxi-page .form-card textarea{min-height:104px!important;resize:vertical!important;}
+                .taxi-page .form-grid{display:grid!important;grid-template-columns:1fr!important;gap:14px!important;}
+                .taxi-page .checkbox-group{display:flex!important;flex-direction:column!important;gap:12px!important;padding:4px 0!important;}
+                .taxi-page .checkbox-label{display:flex!important;flex-direction:row!important;align-items:center!important;gap:11px!important;min-height:36px!important;font-size:14px!important;color:#24364b!important;}
+                .taxi-page input[type=checkbox]{width:21px!important;height:21px!important;min-height:21px!important;flex:0 0 21px!important;accent-color:#145bb4!important;}
+                .taxi-page .full-button{display:flex!important;width:100%!important;min-height:56px!important;justify-content:center!important;border-radius:14px!important;font-size:15px!important;font-weight:700!important;}
+                .taxi-page .privacy-note{font-size:13px!important;line-height:1.55!important;margin:2px 0!important;}
+                .taxi-page .taxi-summary{padding:17px!important;border:1px solid #e6edf5!important;border-radius:18px!important;background:#f8fbff!important;}
+                .taxi-page .taxi-summary h2{font-size:18px!important;color:#0b3d78!important;}
+                .taxi-page .taxi-summary strong{overflow-wrap:anywhere!important;}
+                .taxi-page .back-link{align-self:flex-start!important;padding:8px 0!important;}
+            """.trimIndent()
+            Screen.CART -> ""
         }
         val catalogFlag = currentScreen == Screen.CATALOG
+        val homeFlag = currentScreen == Screen.HOME
         val script = """
             (function() {
               var id='dtt-android-native-theme';
@@ -328,9 +360,28 @@ class MainActivity : Activity() {
                 .page-title p{font-size:14px!important;color:#64748b!important}
                 .hero{border-radius:0 0 24px 24px!important;padding:28px 20px!important;min-height:unset!important}
                 .hero h1{font-size:31px!important;line-height:1.15!important}
-                .hero-art{display:none!important}
+                .hero-art{display:flex!important}
                 .hero-actions{display:flex!important;flex-direction:column!important;gap:10px!important}
                 .hero-actions .button{width:100%!important;justify-content:center!important}
+                .dtt-home-featured{padding:22px 14px 28px!important;background:#f7f9fc!important}
+                .dtt-home-featured-heading{display:flex!important;align-items:end!important;justify-content:space-between!important;gap:8px!important;margin:0 0 14px!important}
+                .dtt-home-featured-heading strong{font-size:19px!important;color:#0b3d78!important}
+                .dtt-home-featured-heading span{font-size:11px!important;color:#64748b!important}
+                .dtt-home-featured-list{display:flex!important;gap:11px!important;overflow-x:auto!important;padding:2px 1px 10px!important;scroll-snap-type:x mandatory!important}
+                .dtt-home-featured-card{flex:0 0 168px!important;max-width:168px!important;scroll-snap-align:start!important;border-radius:15px!important;overflow:hidden!important;background:#fff!important;box-shadow:0 3px 14px rgba(15,35,70,.07)!important}
+                .dtt-home-featured-card .product-image{height:120px!important}
+                .dtt-home-featured-card .product-info{padding:10px!important}
+                .dtt-home-featured-card .product-info h3{font-size:13px!important}
+                .dtt-home-featured-card .product-info p{display:none!important}
+                .dtt-home-featured-card .product-bottom{display:none!important}
+                .dtt-home-featured-all{display:block!important;width:100%!important;min-height:48px!important;margin-top:8px!important;border:0!important;border-radius:13px!important;background:#e8f1ff!important;color:#145bb4!important;font-size:14px!important;font-weight:700!important}
+                .dtt-floating-cart{position:fixed!important;right:17px!important;bottom:16px!important;z-index:2147483000!important;width:62px!important;height:62px!important;border:0!important;border-radius:50%!important;background:#145bb4!important;color:#fff!important;box-shadow:0 7px 22px rgba(20,91,180,.35)!important;display:flex!important;align-items:center!important;justify-content:center!important;font-size:27px!important;cursor:pointer!important;transition:transform .18s ease,box-shadow .18s ease!important}
+                .dtt-floating-cart:active{transform:scale(.92)!important}
+                .dtt-floating-cart-badge{position:absolute!important;top:-3px!important;right:-3px!important;min-width:23px!important;height:23px!important;padding:0 5px!important;border:2px solid #fff!important;border-radius:20px!important;background:#e53950!important;color:#fff!important;font-size:11px!important;font-weight:800!important;display:flex!important;align-items:center!important;justify-content:center!important}
+                @keyframes dttCartPulse{0%{transform:scale(1)}45%{transform:scale(1.13)}100%{transform:scale(1)}}
+                .dtt-cart-pulse{animation:dttCartPulse .32s ease!important}
+                .dtt-native-press{transition:transform .16s ease,opacity .16s ease!important}
+                .dtt-native-press:active{transform:scale(.97)!important;opacity:.9!important}
                 .filters{display:flex!important;flex-direction:column!important;gap:10px!important}
                 .search-box,.select-box,.price-filter{width:100%!important;box-sizing:border-box!important}
                 .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important}
@@ -358,6 +409,99 @@ class MainActivity : Activity() {
                 .back-link{padding:10px 0!important}
                 ${screenCss}
               `;
+              function dttRemoveFloatingCart(){
+                var old=document.getElementById('dtt-floating-cart');
+                if(old)old.remove();
+              }
+              function dttCartCount(){
+                try{
+                  var rows=JSON.parse(localStorage.getItem('detodountin-cart')||'[]');
+                  return rows.reduce(function(total,row){return total+Math.max(0,Number(row.quantity)||0);},0);
+                }catch(ignore){return 0;}
+              }
+              function dttUpdateFloatingCart(){
+                var button=document.getElementById('dtt-floating-cart');
+                if(!button)return;
+                var badge=button.querySelector('.dtt-floating-cart-badge');
+                var count=dttCartCount();
+                if(badge){badge.textContent=count>99?'99+':String(count);badge.style.display=count>0?'flex':'none';}
+                button.setAttribute('aria-label',count>0?'Abrir carrito, '+count+' artículos':'Abrir carrito');
+              }
+              function dttInstallFloatingCart(){
+                var button=document.getElementById('dtt-floating-cart');
+                if(!button){
+                  button=document.createElement('button');
+                  button.id='dtt-floating-cart';
+                  button.className='dtt-floating-cart dtt-native-press';
+                  button.type='button';
+                  button.innerHTML='<span aria-hidden="true">🛒</span><span class="dtt-floating-cart-badge"></span>';
+                  button.addEventListener('click',function(){
+                    if(window.AndroidNavigation){window.AndroidNavigation.openCart();}
+                    else{window.location.href='/carrito';}
+                  });
+                  document.body.appendChild(button);
+                }
+                dttUpdateFloatingCart();
+                if(!window.__dttStorageHook){
+                  window.__dttStorageHook=true;
+                  var originalSetItem=Storage.prototype.setItem;
+                  Storage.prototype.setItem=function(key,value){
+                    originalSetItem.apply(this,arguments);
+                    if(key==='detodountin-cart')window.dispatchEvent(new Event('dtt-cart-changed'));
+                  };
+                  window.addEventListener('dtt-cart-changed',dttUpdateFloatingCart);
+                }
+              }
+              function dttRenderHomeFeatured(){
+                if(!${homeFlag})return;
+                var hero=document.querySelector('.hero');
+                var catalog=document.getElementById('catalogo');
+                if(!hero||!catalog)return;
+                var source=Array.prototype.slice.call(catalog.querySelectorAll('.product-card')).slice(0,4);
+                var section=document.getElementById('dtt-home-featured');
+                if(source.length===0){if(section)section.style.display='none';return;}
+                if(!section){
+                  section=document.createElement('section');
+                  section.id='dtt-home-featured';
+                  section.className='dtt-home-featured';
+                  section.innerHTML='<div class="dtt-home-featured-heading"><strong>Productos destacados</strong><span>Descubre lo que tenemos</span></div><div class="dtt-home-featured-list"></div><button class="dtt-home-featured-all" type="button">Ver todo el catálogo</button>';
+                  hero.insertAdjacentElement('afterend',section);
+                  section.querySelector('.dtt-home-featured-all').addEventListener('click',function(){
+                    if(window.AndroidNavigation)window.AndroidNavigation.openCatalog();
+                  });
+                }
+                var list=section.querySelector('.dtt-home-featured-list');
+                if(list.dataset.rendered==='true')return;
+                source.forEach(function(card){
+                  var clone=card.cloneNode(true);
+                  clone.classList.add('dtt-home-featured-card');
+                  var add=clone.querySelector('.add-button');
+                  if(add)add.remove();
+                  clone.addEventListener('click',function(){
+                    if(window.AndroidNavigation)window.AndroidNavigation.openCatalog();
+                  });
+                  list.appendChild(clone);
+                });
+                list.dataset.rendered='true';
+                section.style.display='block';
+              }
+              if(${catalogFlag}){dttInstallFloatingCart();}else{dttRemoveFloatingCart();}
+              if(${homeFlag}){
+                dttRenderHomeFeatured();
+                if(!window.__dttHomeProductsObserver){
+                  window.__dttHomeProductsObserver=true;
+                  var catalogNode=document.getElementById('catalogo');
+                  if(catalogNode){
+                    new MutationObserver(function(){
+                      var list=document.querySelector('#dtt-home-featured .dtt-home-featured-list');
+                      if(!list||list.dataset.rendered!=='true')dttRenderHomeFeatured();
+                    }).observe(catalogNode,{childList:true,subtree:true});
+                  }
+                }
+              }else{
+                var oldFeatured=document.getElementById('dtt-home-featured');
+                if(oldFeatured)oldFeatured.remove();
+              }
               if(window.AndroidNavigation && !window.__dttAndroidHooks){
                 window.__dttAndroidHooks=true;
                 document.addEventListener('click',function(event){
