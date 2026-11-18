@@ -50,7 +50,7 @@ class MainActivity : Activity() {
     private lateinit var taxiPet: android.widget.CheckBox
     private var fileCallback: ValueCallback<Array<Uri>>? = null
 
-    private enum class Screen { HOME, CATALOG, TAXI, CART, PRODUCT, INFO, TRANSPORTS, PAYMENTS }
+    private enum class Screen { HOME, CATALOG, TAXI, CART, PRODUCT, INFO, TRANSPORTS, PAYMENTS, ADMIN }
     private var currentScreen = Screen.HOME
 
     companion object {
@@ -59,6 +59,7 @@ class MainActivity : Activity() {
         private const val CART_URL = "https://de-todo-un-tin.vercel.app/carrito"
         private const val TRANSPORTS_URL = "https://de-todo-un-tin.vercel.app/transportes"
         private const val PAYMENTS_URL = "https://de-todo-un-tin.vercel.app/informacion"
+        private const val ADMIN_URL = "https://de-todo-un-tin.vercel.app/admin"
         private const val STORE_HOST = "de-todo-un-tin.vercel.app"
         private const val FILE_CHOOSER_REQUEST = 4102
         private val BRAND_BLUE = Color.rgb(21, 94, 239)
@@ -118,6 +119,12 @@ class MainActivity : Activity() {
         }
         topBar.addView(headerLogo, LinearLayout.LayoutParams(dp(42), dp(42)))
         headerLogo.setOnClickListener { navigateHome() }
+        // Acceso discreto: mantener pulsado el logotipo en Inicio abre el panel.
+        // La autorización real sigue dependiendo del rol admin validado por Supabase.
+        headerLogo.setOnLongClickListener {
+            openAdminPanel()
+            true
+        }
         val heading = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
@@ -389,6 +396,7 @@ class MainActivity : Activity() {
             Screen.INFO -> "Información"
             Screen.TRANSPORTS -> "Transportes"
             Screen.PAYMENTS -> "Pagos y entregas"
+            Screen.ADMIN -> "Administración"
         }
         topSubtitle.text = when (currentScreen) {
             Screen.HOME -> "TODO LO QUE BUSCAS, MÁS CERCA"
@@ -399,6 +407,7 @@ class MainActivity : Activity() {
             Screen.INFO -> "SERVICIOS Y DATOS DE LA TIENDA"
             Screen.TRANSPORTS -> "CONOCE NUESTROS SERVICIOS"
             Screen.PAYMENTS -> "OPCIONES PARA TU PEDIDO"
+            Screen.ADMIN -> "ACCESO RESTRINGIDO"
         }
         val isHome = currentScreen == Screen.HOME
         headerMenu.visibility = if (isHome) View.GONE else View.VISIBLE
@@ -489,6 +498,19 @@ class MainActivity : Activity() {
         webView.visibility = View.VISIBLE
         updateNativeChrome()
         if (!webView.url.orEmpty().startsWith(CART_URL)) webView.loadUrl(CART_URL) else applyAndroidPresentation()
+    }
+
+    private fun openAdminPanel() {
+        currentScreen = Screen.ADMIN
+        errorPanel.visibility = View.GONE
+        splashPanel.visibility = View.GONE
+        hideNativePanels()
+        webView.visibility = View.VISIBLE
+        progress.visibility = View.GONE
+        updateNativeChrome()
+        if (webView.url.orEmpty().substringBefore("?").trimEnd('/') != ADMIN_URL.trimEnd('/')) {
+            webView.loadUrl(ADMIN_URL)
+        }
     }
 
     private fun navigateInfo() {
@@ -1221,6 +1243,10 @@ class MainActivity : Activity() {
     }
 
     private fun applyAndroidPresentation() {
+        if (currentScreen == Screen.ADMIN) {
+            updateNativeChrome()
+            return
+        }
         if (currentScreen == Screen.HOME || currentScreen == Screen.TAXI || currentScreen == Screen.INFO) return
         val catalogFlag = currentScreen == Screen.CATALOG
         val screenCss = when (currentScreen) {
@@ -1434,6 +1460,7 @@ class MainActivity : Activity() {
                 path == "/carrito" || path == "/pedido" -> currentScreen = Screen.CART
                 path == "/transportes" -> currentScreen = Screen.TRANSPORTS
                 path == "/informacion" -> currentScreen = Screen.PAYMENTS
+                path == "/admin" -> currentScreen = Screen.ADMIN
                 path.startsWith("/producto/") -> currentScreen = Screen.PRODUCT
                 path == "/" && currentScreen == Screen.HOME -> currentScreen = Screen.HOME
             }
