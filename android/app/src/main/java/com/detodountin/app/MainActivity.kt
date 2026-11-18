@@ -436,6 +436,201 @@ class MainActivity : Activity() {
         else applyAndroidPresentation()
     }
 
+    private fun rounded(color: Int, radius: Int, stroke: Int = Color.TRANSPARENT): android.graphics.drawable.GradientDrawable =
+        android.graphics.drawable.GradientDrawable().apply {
+            setColor(color)
+            cornerRadius = dp(radius).toFloat()
+            if (stroke != Color.TRANSPARENT) setStroke(dp(1), stroke)
+        }
+
+    private fun showNavigationMenu(anchor: View) {
+        val popup = android.widget.PopupMenu(this, anchor)
+        popup.menu.add("Inicio").setOnMenuItemClickListener { navigateHome(); true }
+        popup.menu.add("Catálogo").setOnMenuItemClickListener { navigateCatalog(); true }
+        popup.menu.add("Taxi").setOnMenuItemClickListener { navigateTaxi(); true }
+        popup.menu.add("Información").setOnMenuItemClickListener { navigateInfo(); true }
+        popup.show()
+    }
+
+    private fun createHomePanel(): android.widget.ScrollView {
+        val scroll = android.widget.ScrollView(this).apply {
+            isFillViewport = true
+            isVerticalScrollBarEnabled = false
+            setBackgroundColor(Color.WHITE)
+        }
+        val page = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(8), dp(16), dp(24))
+        }
+        scroll.addView(page)
+
+        val hero = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(4), dp(18), dp(4), dp(10))
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.WHITE, Color.rgb(235, 243, 255), Color.rgb(218, 234, 255))
+            ).apply { cornerRadius = dp(26).toFloat() }
+        }
+        val heroTop = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val copy = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+        copy.addView(TextView(this).apply {
+            text = "¡BIENVENIDO!"
+            textSize = 11f
+            letterSpacing = .12f
+            setTextColor(BRAND_BLUE)
+            setTypeface(null, android.graphics.Typeface.BOLD)
+        })
+        copy.addView(TextView(this).apply {
+            text = "¡Bienvenido!"
+            textSize = 31f
+            setTextColor(BRAND_DARK)
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            letterSpacing = -.04f
+            setPadding(0, dp(7), 0, dp(8))
+        })
+        copy.addView(TextView(this).apply {
+            text = "Todo lo que buscas, más cerca de ti"
+            textSize = 17f
+            setTextColor(Color.rgb(35, 65, 112))
+            setLineSpacing(dp(3).toFloat(), 1f)
+        })
+        heroTop.addView(copy, LinearLayout.LayoutParams(0, -2, 1.05f))
+        val logoCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            background = rounded(Color.WHITE, 22)
+            elevation = dp(9).toFloat()
+            rotation = 3f
+            setPadding(dp(8), dp(10), dp(8), dp(10))
+        }
+        logoCard.addView(ImageView(this).apply {
+            setImageResource(com.detodountin.app.R.drawable.ic_store_logo)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+        }, LinearLayout.LayoutParams(dp(86), dp(86)))
+        logoCard.addView(TextView(this).apply {
+            text = "DE TODO UN TIN"
+            textSize = 9f
+            gravity = Gravity.CENTER
+            setTextColor(BRAND_DARK)
+            setTypeface(null, android.graphics.Typeface.BOLD)
+        })
+        heroTop.addView(logoCard, LinearLayout.LayoutParams(dp(118), dp(132)).apply { leftMargin = dp(8) })
+        hero.addView(heroTop)
+
+        val actions = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(0, dp(16), 0, dp(14))
+        }
+        fun actionCard(icon: String, title: String, dark: Boolean, action: () -> Unit) {
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(dp(8), dp(16), dp(8), dp(15))
+                background = android.graphics.drawable.GradientDrawable(
+                    android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                    if (dark) intArrayOf(Color.rgb(11, 54, 126), Color.rgb(5, 35, 88))
+                    else intArrayOf(Color.rgb(20, 132, 255), Color.rgb(7, 83, 213))
+                ).apply { cornerRadius = dp(25).toFloat() }
+                elevation = dp(6).toFloat()
+                isClickable = true
+                isFocusable = true
+                setOnClickListener { action() }
+            }
+            card.addView(TextView(this).apply {
+                text = icon
+                textSize = 37f
+                gravity = Gravity.CENTER
+                setTextColor(Color.WHITE)
+            })
+            card.addView(TextView(this).apply {
+                text = title
+                textSize = 19f
+                gravity = Gravity.CENTER
+                setTextColor(Color.WHITE)
+                setTypeface(null, android.graphics.Typeface.BOLD)
+                setPadding(0, dp(8), 0, dp(10))
+            })
+            card.addView(TextView(this).apply {
+                text = "›"
+                textSize = 25f
+                gravity = Gravity.CENTER
+                setTextColor(BRAND_DARK)
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    shape = android.graphics.drawable.GradientDrawable.OVAL
+                    setColor(Color.WHITE)
+                }
+                val p = dp(30)
+                setPadding(dp(5), 0, dp(5), 0)
+            }, LinearLayout.LayoutParams(dp(38), dp(38)))
+            actions.addView(card, LinearLayout.LayoutParams(0, dp(176), 1f).apply {
+                if (dark) leftMargin = dp(6) else rightMargin = dp(6)
+            })
+        }
+        actionCard("🛍️", "Explorar\nCatálogo", false) { navigateCatalog() }
+        actionCard("🚕", "Solicitar\nTaxi", true) { navigateTaxi() }
+        hero.addView(actions)
+
+        val benefits = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(14), dp(14), dp(14))
+            background = rounded(Color.rgb(238, 244, 255), 22)
+        }
+        benefits.addView(TextView(this).apply {
+            text = "⭐  ¿Por qué elegirnos?"
+            textSize = 19f
+            gravity = Gravity.CENTER
+            setTextColor(BRAND_DARK)
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            setPadding(0, 0, 0, dp(12))
+        })
+        val benefitRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+        }
+        val benefitsData = listOf("🛡️" to "Compra\nsegura", "⚡" to "Entrega\nconfiable", "🎧" to "Atención\npersonalizada")
+        benefitsData.forEachIndexed { index, item ->
+            val col = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(dp(4), 0, dp(4), 0)
+            }
+            col.addView(TextView(this).apply {
+                text = item.first
+                textSize = 25f
+                gravity = Gravity.CENTER
+            })
+            col.addView(TextView(this).apply {
+                text = item.second
+                textSize = 12f
+                gravity = Gravity.CENTER
+                setTextColor(BRAND_DARK)
+                setPadding(0, dp(5), 0, 0)
+            })
+            benefitRow.addView(col, LinearLayout.LayoutParams(0, -2, 1f))
+            if (index < 2) benefitRow.addView(View(this).apply {
+                setBackgroundColor(Color.rgb(147, 181, 238))
+            }, LinearLayout.LayoutParams(dp(1), dp(48)))
+        }
+        benefits.addView(benefitRow)
+        page.addView(hero, LinearLayout.LayoutParams(-1, -2))
+        page.addView(benefits, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
+        page.addView(TextView(this).apply {
+            text = "Todo lo que buscas, más cerca"
+            textSize = 12f
+            gravity = Gravity.CENTER
+            setTextColor(BRAND_BLUE)
+            setPadding(0, dp(13), 0, dp(2))
+        })
+        return scroll
+    }
+
     private fun createInfoPanel(): LinearLayout {
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
