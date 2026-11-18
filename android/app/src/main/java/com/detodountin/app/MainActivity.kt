@@ -32,6 +32,7 @@ class MainActivity : Activity() {
     private lateinit var topTitle: TextView
     private lateinit var topSubtitle: TextView
     private lateinit var bottomNavigation: LinearLayout
+    private lateinit var homePanel: android.widget.ScrollView
     private lateinit var taxiPanel: android.widget.ScrollView
     private lateinit var infoPanel: LinearLayout
     private lateinit var taxiOrigin: android.widget.EditText
@@ -94,13 +95,15 @@ class MainActivity : Activity() {
                 shape = android.graphics.drawable.GradientDrawable.OVAL
                 setColor(Color.WHITE)
             }
-            addView(ImageView(this@MainActivity).apply {
-                setImageResource(com.detodountin.app.R.drawable.ic_store_logo)
-                scaleType = ImageView.ScaleType.FIT_CENTER
-                setPadding(dp(5), dp(5), dp(5), dp(5))
+            addView(TextView(this@MainActivity).apply {
+                text = "☰"
+                textSize = 25f
+                gravity = Gravity.CENTER
+                setTextColor(Color.WHITE)
+                setTypeface(null, android.graphics.Typeface.BOLD)
             }, FrameLayout.LayoutParams(-1, -1))
         }
-        topBar.addView(logoBubble, LinearLayout.LayoutParams(dp(44), dp(44)))
+        topBar.addView(logoBubble, LinearLayout.LayoutParams(dp(42), dp(42)))\n        logoBubble.setOnClickListener { showNavigationMenu(logoBubble) }
         val heading = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
@@ -138,7 +141,7 @@ class MainActivity : Activity() {
             setOnClickListener { navigateCart() }
         }
         topBar.addView(headerMark, LinearLayout.LayoutParams(dp(44), dp(44)))
-        root.addView(topBar, LinearLayout.LayoutParams(-1, dp(72)))
+        root.addView(topBar, LinearLayout.LayoutParams(-1, dp(62)))
 
         progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
             isIndeterminate = false
@@ -251,7 +254,7 @@ class MainActivity : Activity() {
             })
         }
 
-        content.addView(webView, FrameLayout.LayoutParams(-1, -1))
+        content.addView(webView, FrameLayout.LayoutParams(-1, -1))\n        homePanel = createHomePanel()\n        content.addView(homePanel, FrameLayout.LayoutParams(-1, -1))
         content.addView(splashPanel, FrameLayout.LayoutParams(-1, -1))
         content.addView(errorPanel, FrameLayout.LayoutParams(-1, -1))
         taxiPanel = createTaxiPanel()
