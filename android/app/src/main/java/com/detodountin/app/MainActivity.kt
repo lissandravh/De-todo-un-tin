@@ -47,7 +47,7 @@ class MainActivity : Activity() {
     private lateinit var taxiPet: android.widget.CheckBox
     private var fileCallback: ValueCallback<Array<Uri>>? = null
 
-    private enum class Screen { HOME, CATALOG, TAXI, CART, INFO, TRANSPORTS, PAYMENTS }
+    private enum class Screen { HOME, CATALOG, TAXI, CART, PRODUCT, INFO, TRANSPORTS, PAYMENTS }
     private var currentScreen = Screen.HOME
 
     companion object {
@@ -338,6 +338,7 @@ class MainActivity : Activity() {
             Screen.CATALOG -> "Catálogo"
             Screen.TAXI -> "Solicitar taxi"
             Screen.CART -> "Mi carrito"
+            Screen.PRODUCT -> "Producto"
             Screen.INFO -> "Información"
             Screen.TRANSPORTS -> "Transportes"
             Screen.PAYMENTS -> "Pagos y entregas"
@@ -347,6 +348,7 @@ class MainActivity : Activity() {
             Screen.CATALOG -> "DESCUBRE Y ELIGE TUS PRODUCTOS"
             Screen.TAXI -> "TU VIAJE, MÁS FÁCIL"
             Screen.CART -> "REVISA TU SELECCIÓN"
+            Screen.PRODUCT -> "DETALLES DEL PRODUCTO"
             Screen.INFO -> "SERVICIOS Y DATOS DE LA TIENDA"
             Screen.TRANSPORTS -> "CONOCE NUESTROS SERVICIOS"
             Screen.PAYMENTS -> "OPCIONES PARA TU PEDIDO"
@@ -1035,7 +1037,7 @@ class MainActivity : Activity() {
                 @media(min-width:600px){.filters{grid-template-columns:minmax(0,1fr) minmax(0,.8fr)!important}.price-filter{grid-column:1/-1!important}.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important}}
                 @media(min-width:900px){.product-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
             """.trimIndent()
-            Screen.CART -> """
+            Screen.CART, Screen.PRODUCT -> """
                 .inner-page{width:100%!important;max-width:900px!important;margin:0 auto!important;padding:22px 14px 34px!important;}
                 .page-title{margin-bottom:20px!important;}
                 .page-title h1{font-size:clamp(25px,6vw,34px)!important;color:#0b2d68!important;}
@@ -1168,7 +1170,7 @@ class MainActivity : Activity() {
                 path == "/carrito" || path == "/pedido" -> currentScreen = Screen.CART
                 path == "/transportes" -> currentScreen = Screen.TRANSPORTS
                 path == "/informacion" -> currentScreen = Screen.PAYMENTS
-                path.startsWith("/producto/") -> currentScreen = Screen.CATALOG
+                path.startsWith("/producto/") -> currentScreen = Screen.PRODUCT
                 path == "/" && currentScreen == Screen.HOME -> currentScreen = Screen.HOME
             }
             applyAndroidPresentation()
