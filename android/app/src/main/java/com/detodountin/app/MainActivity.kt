@@ -1336,6 +1336,7 @@ class MainActivity : Activity() {
                 .product-stock{border-radius:20px!important;background:#eaf2ff!important;color:#155eef!important;padding:7px 11px!important;font-size:12px!important;font-weight:700!important;}
                 @media(min-width:720px){.checkout-layout{display:grid!important;grid-template-columns:minmax(0,1.4fr) minmax(260px,.8fr)!important;align-items:start!important;gap:20px!important}.product-detail{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,.9fr)!important;align-items:center!important}.product-detail-image{height:430px!important}}
             """.trimIndent()
+            Screen.ADMIN -> ""
             Screen.TAXI, Screen.INFO, Screen.TRANSPORTS, Screen.PAYMENTS -> """
                 .inner-page{width:100%!important;max-width:900px!important;margin:0 auto!important;padding:22px 14px 34px!important;}
                 .page-title{margin-bottom:20px!important;}
