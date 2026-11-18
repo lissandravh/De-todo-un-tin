@@ -577,49 +577,108 @@ class MainActivity : Activity() {
         object : android.graphics.drawable.Drawable() {
             private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
             override fun draw(canvas: android.graphics.Canvas) {
-                val b = bounds
-                val rect = android.graphics.RectF(b)
+                val rect = android.graphics.RectF(bounds)
+                val w = rect.width()
+                val h = rect.height()
+                val radius = dp(30).toFloat()
+
+                // Base azul hielo: evita el aspecto blanco y plano de la versión anterior.
                 paint.shader = android.graphics.LinearGradient(
-                    0f, rect.top, rect.width(), rect.bottom,
-                    intArrayOf(Color.rgb(255,255,255), Color.rgb(239,246,255), Color.rgb(216,233,255)),
-                    null, android.graphics.Shader.TileMode.CLAMP
+                    0f, 0f, w, h,
+                    intArrayOf(
+                        Color.rgb(226, 239, 255),
+                        Color.rgb(242, 247, 255),
+                        Color.rgb(211, 230, 255),
+                        Color.rgb(190, 216, 255)
+                    ),
+                    floatArrayOf(0f, .38f, .72f, 1f),
+                    android.graphics.Shader.TileMode.CLAMP
                 )
-                canvas.drawRoundRect(rect, dp(30).toFloat(), dp(30).toFloat(), paint)
+                canvas.drawRoundRect(rect, radius, radius, paint)
                 paint.shader = null
-                val wave = android.graphics.Path().apply {
-                    moveTo(rect.left, rect.top + rect.height() * .24f)
-                    cubicTo(rect.width()*.22f, rect.height()*.40f, rect.width()*.34f, rect.height()*.40f, rect.width()*.53f, rect.height()*.29f)
-                    cubicTo(rect.width()*.72f, rect.height()*.18f, rect.width()*.82f, rect.height()*.19f, rect.right, rect.top + rect.height()*.28f)
-                    lineTo(rect.right, rect.top)
-                    lineTo(rect.left, rect.top)
+
+                // Onda blanca superior, como en la propuesta visual.
+                val upperWave = android.graphics.Path().apply {
+                    moveTo(0f, h * .17f)
+                    cubicTo(w * .20f, h * .29f, w * .34f, h * .34f, w * .53f, h * .27f)
+                    cubicTo(w * .72f, h * .19f, w * .83f, h * .13f, w, h * .22f)
+                    lineTo(w, 0f)
+                    lineTo(0f, 0f)
                     close()
                 }
-                paint.color = Color.argb(190,255,255,255)
-                canvas.drawPath(wave,paint)
-                val lower = android.graphics.Path().apply {
-                    moveTo(rect.left, rect.bottom - rect.height()*.15f)
-                    cubicTo(rect.width()*.22f, rect.bottom-rect.height()*.28f, rect.width()*.36f, rect.bottom-rect.height()*.02f, rect.width()*.58f, rect.bottom-rect.height()*.14f)
-                    cubicTo(rect.width()*.78f, rect.bottom-rect.height()*.27f, rect.width()*.88f, rect.bottom-rect.height()*.05f, rect.right, rect.bottom-rect.height()*.17f)
-                    lineTo(rect.right,rect.bottom);lineTo(rect.left,rect.bottom);close()
+                paint.color = Color.argb(238, 255, 255, 255)
+                canvas.drawPath(upperWave, paint)
+
+                // Reflejo azul lateral derecho para dar profundidad.
+                val sideWave = android.graphics.Path().apply {
+                    moveTo(w, h * .55f)
+                    cubicTo(w * .87f, h * .59f, w * .91f, h * .72f, w, h * .78f)
+                    lineTo(w, h * .55f)
+                    close()
                 }
-                paint.color = Color.argb(115,124,178,255)
-                canvas.drawPath(lower,paint)
+                paint.color = Color.argb(150, 72, 151, 255)
+                canvas.drawPath(sideWave, paint)
+
+                // Franja azul inferior y onda blanca superpuesta.
+                val lowerBlue = android.graphics.Path().apply {
+                    moveTo(0f, h * .83f)
+                    cubicTo(w * .20f, h * .73f, w * .36f, h * .91f, w * .56f, h * .84f)
+                    cubicTo(w * .76f, h * .76f, w * .88f, h * .79f, w, h * .72f)
+                    lineTo(w, h)
+                    lineTo(0f, h)
+                    close()
+                }
+                paint.shader = android.graphics.LinearGradient(
+                    0f, h * .75f, w, h,
+                    Color.rgb(55, 143, 255),
+                    Color.rgb(5, 76, 190),
+                    android.graphics.Shader.TileMode.CLAMP
+                )
+                canvas.drawPath(lowerBlue, paint)
+                paint.shader = null
+
+                val lowerWhite = android.graphics.Path().apply {
+                    moveTo(0f, h * .86f)
+                    cubicTo(w * .22f, h * .78f, w * .39f, h * .91f, w * .58f, h * .85f)
+                    cubicTo(w * .77f, h * .79f, w * .89f, h * .82f, w, h * .76f)
+                    lineTo(w, h * .83f)
+                    cubicTo(w * .85f, h * .89f, w * .75f, h * .87f, w * .57f, h * .92f)
+                    cubicTo(w * .35f, h * .98f, w * .18f, h * .88f, 0f, h * .95f)
+                    close()
+                }
+                paint.color = Color.argb(242, 255, 255, 255)
+                canvas.drawPath(lowerWhite, paint)
+
+                // Pequeño acento dorado que acompaña la identidad de marca.
+                paint.style = android.graphics.Paint.Style.STROKE
+                paint.strokeWidth = dp(3).toFloat()
+                paint.strokeCap = android.graphics.Paint.Cap.ROUND
+                paint.color = Color.rgb(255, 184, 20)
+                val accent = android.graphics.Path().apply {
+                    moveTo(w * .70f, h * .91f)
+                    cubicTo(w * .78f, h * .88f, w * .85f, h * .88f, w * .93f, h * .84f)
+                }
+                canvas.drawPath(accent, paint)
+                paint.style = android.graphics.Paint.Style.FILL
             }
             override fun setAlpha(alpha: Int) { paint.alpha = alpha; invalidateSelf() }
             override fun setColorFilter(filter: android.graphics.ColorFilter?) { paint.colorFilter = filter; invalidateSelf() }
             override fun getOpacity(): Int = android.graphics.PixelFormat.TRANSLUCENT
-            override fun getOutline(outline: android.graphics.Outline) { outline.setRoundRect(bounds, dp(30).toFloat()) }
+            override fun getOutline(outline: android.graphics.Outline) {
+                outline.setRoundRect(bounds, dp(30).toFloat())
+            }
         }
 
     private fun createHomePanel(): android.widget.ScrollView {
         val scroll = android.widget.ScrollView(this).apply {
             isFillViewport = true
             isVerticalScrollBarEnabled = false
-            setBackgroundColor(Color.WHITE)
+            setBackgroundColor(Color.rgb(247, 250, 255))
         }
         val page = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(10), dp(16), dp(18))
+            setBackgroundColor(Color.rgb(247, 250, 255))
         }
         scroll.addView(page)
 
