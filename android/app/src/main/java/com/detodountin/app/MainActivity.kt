@@ -34,6 +34,7 @@ class MainActivity : Activity() {
     private lateinit var headerMenu: TextView
     private lateinit var headerLogo: FrameLayout
     private lateinit var headerCart: TextView
+    private lateinit var headerCartBadge: TextView
     private lateinit var bottomNavigation: LinearLayout
     private lateinit var homePanel: android.widget.ScrollView
     private lateinit var taxiPanel: android.widget.ScrollView
@@ -163,18 +164,19 @@ class MainActivity : Activity() {
         }
         val cartHolder = FrameLayout(this)
         cartHolder.addView(headerCart, FrameLayout.LayoutParams(dp(50), dp(50), Gravity.CENTER))
-        cartHolder.addView(TextView(this).apply {
-            text = "2"
+        headerCartBadge = TextView(this).apply {
             textSize = 11f
             gravity = Gravity.CENTER
             setTextColor(Color.WHITE)
             setTypeface(null, android.graphics.Typeface.BOLD)
+            visibility = View.GONE
             background = android.graphics.drawable.GradientDrawable().apply {
                 shape = android.graphics.drawable.GradientDrawable.OVAL
                 setColor(Color.rgb(245, 55, 55))
                 setStroke(dp(1), Color.WHITE)
             }
-        }, FrameLayout.LayoutParams(dp(22), dp(22), Gravity.TOP or Gravity.END))
+        }
+        cartHolder.addView(headerCartBadge, FrameLayout.LayoutParams(dp(22), dp(22), Gravity.TOP or Gravity.END))
         topBar.addView(cartHolder, LinearLayout.LayoutParams(dp(54), dp(54)))
         root.addView(topBar, LinearLayout.LayoutParams(-1, dp(74)))
 
@@ -398,6 +400,13 @@ class MainActivity : Activity() {
             leftMargin = dp(3)
             rightMargin = dp(3)
         })
+    }
+
+    private fun renderCartBadge(count: Int) {
+        val safeCount = count.coerceAtLeast(0)
+        headerCartBadge.text = if (safeCount > 99) "99+" else safeCount.toString()
+        headerCartBadge.visibility = if (safeCount > 0) View.VISIBLE else View.GONE
+        headerCartBadge.contentDescription = "$safeCount productos en el carrito"
     }
 
     private fun updateNativeChrome() {
@@ -1314,6 +1323,50 @@ class MainActivity : Activity() {
         openExternal(Uri.parse("https://wa.me/5355133787?text=$encoded"))
     }
 
+    private fun syncCartCountFromWeb() {
+        val script = """
+            (function(){
+              try {
+                var raw = localStorage.getItem('detodountin-cart') || '[]';
+                var items = JSON.parse(raw);
+                var count = Array.isArray(items) ? items.reduce(function(total,item){
+                  return total + Math.max(0, Number(item && item.quantity) || 0);
+                }, 0) : 0;
+                if (window.AndroidNavigation) window.AndroidNavigation.updateCartCount(count);
+              } catch (e) {
+                if (window.AndroidNavigation) window.AndroidNavigation.updateCartCount(0);
+              }
+              if (!window.__dttCartSyncInstalled) {
+                window.__dttCartSyncInstalled = true;
+                var originalSetItem = Storage.prototype.setItem;
+                Storage.prototype.setItem = function(key, value) {
+                  originalSetItem.call(this, key, value);
+                  if (key === 'detodountin-cart') {
+                    try {
+                      var items = JSON.parse(value || '[]');
+                      var count = Array.isArray(items) ? items.reduce(function(total,item){
+                        return total + Math.max(0, Number(item && item.quantity) || 0);
+                      }, 0) : 0;
+                      if (window.AndroidNavigation) window.AndroidNavigation.updateCartCount(count);
+                    } catch (e) {}
+                  }
+                };
+                var originalRemoveItem = Storage.prototype.removeItem;
+                Storage.prototype.removeItem = function(key) {
+                  originalRemoveItem.call(this, key);
+                  if (key === 'detodountin-cart' && window.AndroidNavigation) window.AndroidNavigation.updateCartCount(0);
+                };
+                var originalClear = Storage.prototype.clear;
+                Storage.prototype.clear = function() {
+                  originalClear.call(this);
+                  if (window.AndroidNavigation) window.AndroidNavigation.updateCartCount(0);
+                };
+              }
+            })();
+        """.trimIndent()
+        webView.evaluateJavascript(script, null)
+    }
+
     private fun applyAndroidPresentation() {
         if (currentScreen == Screen.ADMIN) {
             updateNativeChrome()
@@ -1512,10 +1565,14 @@ class MainActivity : Activity() {
             })();
         """.trimIndent()
         webView.evaluateJavascript(script, null)
+        syncCartCountFromWeb()
         updateNativeChrome()
     }
 
     private inner class AndroidNavigationBridge {
+        @JavascriptInterface fun updateCartCount(count: Int) {
+            runOnUiThread { renderCartBadge(count) }
+        }
         @JavascriptInterface fun openCatalog() { runOnUiThread { navigateCatalog() } }
         @JavascriptInterface fun openTaxi() { runOnUiThread { navigateTaxi() } }
         @JavascriptInterface fun openCart() { runOnUiThread { navigateCart() } }
@@ -1537,6 +1594,7 @@ class MainActivity : Activity() {
                 path.startsWith("/producto/") -> currentScreen = Screen.PRODUCT
                 path == "/" && currentScreen == Screen.HOME -> currentScreen = Screen.HOME
             }
+            syncCartCountFromWeb()
             applyAndroidPresentation()
         }
 
