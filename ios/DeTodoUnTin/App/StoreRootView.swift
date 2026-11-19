@@ -1,5 +1,6 @@
 import SwiftUI
 import WebKit
+import UIKit
 
 private enum StoreTab: String, CaseIterable {
     case home = "Inicio"
@@ -42,7 +43,7 @@ struct StoreRootView: View {
                         openTaxi: { select(.taxi) }
                     )
                 case .catalog:
-                    StoreWebScreen(url: StoreRoute.home, cartCount: $cartCount, route: handleWebRoute)
+                    StoreWebScreen(url: webURL, cartCount: $cartCount, route: handleWebRoute)
                 case .taxi:
                     TaxiRequestScreen()
                 case .information:
