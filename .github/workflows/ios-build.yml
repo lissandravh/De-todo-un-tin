@@ -1,0 +1,42 @@
+name: Build iOS Simulator App
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios-build.yml"
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build iOS Simulator app
+        run: |
+          xcodebuild \
+            -project ios/DeTodoUnTin.xcodeproj \
+            -scheme DeTodoUnTin \
+            -sdk iphonesimulator \
+            -configuration Debug \
+            -derivedDataPath build/ios-derived \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package simulator app
+        run: |
+          cd build/ios-derived/Build/Products/Debug-iphonesimulator
+          ditto -c -k --sequesterRsrc --keepParent DeTodoUnTin.app DeTodoUnTin-iOS-Simulator.zip
+
+      - name: Upload iOS simulator app
+        uses: actions/upload-artifact@v4
+        with:
+          name: De-todo-un-Tin-iOS-Simulator
+          path: build/ios-derived/Build/Products/Debug-iphonesimulator/DeTodoUnTin-iOS-Simulator.zip
+          if-no-files-found: error
+          retention-days: 30
