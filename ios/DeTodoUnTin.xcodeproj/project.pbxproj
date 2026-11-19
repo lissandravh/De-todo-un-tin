@@ -1,0 +1,43 @@
+// !$*UTF8*$!
+{
+  archiveVersion = 1;
+  classes = {};
+  objectVersion = 56;
+  objects = {
+    A10000000000000000000001 /* DeTodoUnTin.app */ = {
+      isa = PBXNativeTarget;
+      buildConfigurationList = A10000000000000000000011;
+      buildPhases = (A10000000000000000000021, A10000000000000000000022, A10000000000000000000023, );
+      buildRules = ();
+      dependencies = ();
+      name = DeTodoUnTin;
+      productName = DeTodoUnTin;
+      productReference = A10000000000000000000031;
+      productType = "com.apple.product-type.application";
+    };
+    A10000000000000000000002 = { isa = PBXProject; attributes = { LastUpgradeCheck = 1600; TargetAttributes = { A10000000000000000000001 = { CreatedOnToolsVersion = 16.0; }; }; }; buildConfigurationList = A10000000000000000000012; compatibilityVersion = "Xcode 14.0"; developmentRegion = es; hasScannedForEncodings = 0; knownRegions = (en, es, Base, ); mainGroup = A10000000000000000000041; productRefGroup = A10000000000000000000042; projectDirPath = ""; projectRoot = ""; targets = (A10000000000000000000001, ); };
+    A10000000000000000000003 /* Sources */ = { isa = PBXBuildFile; fileRef = A10000000000000000000051; };
+    A10000000000000000000004 /* StoreRootView.swift in Sources */ = { isa = PBXBuildFile; fileRef = A10000000000000000000052; };
+    A10000000000000000000005 /* StoreRootView.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreRootView.swift; sourceTree = "<group>"; };
+    A10000000000000000000006 /* DeTodoUnTinApp.swift */ = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeTodoUnTinApp.swift; sourceTree = "<group>"; };
+    A10000000000000000000007 /* DeTodoUnTin.app */ = { isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DeTodoUnTin.app; sourceTree = BUILT_PRODUCTS_DIR; };
+    A10000000000000000000008 /* Info.plist */ = { isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+    A10000000000000000000009 /* App group */ = { isa = PBXGroup; children = (A10000000000000000000006, A10000000000000000000005, A10000000000000000000008, ); path = App; sourceTree = "<group>"; };
+    A10000000000000000000010 /* iOS group */ = { isa = PBXGroup; children = (A10000000000000000000009, ); path = ios; sourceTree = "<group>"; };
+    A10000000000000000000011 /* Target configs */ = { isa = XCConfigurationList; buildConfigurations = (A10000000000000000000061, A10000000000000000000062, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+    A10000000000000000000012 /* Project configs */ = { isa = XCConfigurationList; buildConfigurations = (A10000000000000000000063, A10000000000000000000064, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+    A10000000000000000000021 /* Sources */ = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000003, A10000000000000000000004, ); runOnlyForDeploymentPostprocessing = 0; };
+    A10000000000000000000022 /* Frameworks */ = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+    A10000000000000000000023 /* Resources */ = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+    A10000000000000000000031 /* Product */ = { isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DeTodoUnTin.app; sourceTree = BUILT_PRODUCTS_DIR; };
+    A10000000000000000000041 /* Main group */ = { isa = PBXGroup; children = (A10000000000000000000010, A10000000000000000000042, ); sourceTree = "<group>"; };
+    A10000000000000000000042 /* Products */ = { isa = PBXGroup; children = (A10000000000000000000031, ); name = Products; sourceTree = "<group>"; };
+    A10000000000000000000051 /* App source build file */ = { isa = PBXBuildFile; fileRef = A10000000000000000000006; };
+    A10000000000000000000052 /* View source build file */ = { isa = PBXBuildFile; fileRef = A10000000000000000000005; };
+    A10000000000000000000061 /* Debug target */ = { isa = XCBuildConfiguration; buildSettings = { CODE_SIGNING_ALLOWED = NO; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = com.detodountin.ios; PRODUCT_NAME = DeTodoUnTin; SWIFT_VERSION = 5.0; IPHONEOS_DEPLOYMENT_TARGET = 16.0; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Debug; };
+    A10000000000000000000062 /* Release target */ = { isa = XCBuildConfiguration; buildSettings = { CODE_SIGNING_ALLOWED = NO; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = com.detodountin.ios; PRODUCT_NAME = DeTodoUnTin; SWIFT_VERSION = 5.0; IPHONEOS_DEPLOYMENT_TARGET = 16.0; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Release; };
+    A10000000000000000000063 /* Debug project */ = { isa = XCBuildConfiguration; buildSettings = { CLANG_ENABLE_MODULES = YES; }; name = Debug; };
+    A10000000000000000000064 /* Release project */ = { isa = XCBuildConfiguration; buildSettings = { CLANG_ENABLE_MODULES = YES; }; name = Release; };
+  };
+  rootObject = A10000000000000000000002;
+}
