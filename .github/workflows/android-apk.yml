@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Android security checks and APK builds
 
 on:
   workflow_dispatch:
@@ -10,6 +10,11 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -30,14 +35,51 @@ jobs:
         with:
           packages: "platform-tools platforms;android-35 build-tools;35.0.0"
 
-      - name: Build debug APK
+      - name: Run Android lint and build QA APK
         working-directory: android
-        run: gradle assembleDebug
+        run: gradle lintDebug assembleDebug
 
-      - name: Upload APK
+      - name: Upload QA APK (debug - not for store publication)
         uses: actions/upload-artifact@v4
         with:
-          name: De-todo-un-Tin-Android-APK
+          name: De-todo-un-Tin-Android-QA-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          retention-days: 14
+
+      - name: Prepare release keystore
+        if: ${{ env.ANDROID_KEYSTORE_BASE64 != '' && env.ANDROID_KEYSTORE_PASSWORD != '' && env.ANDROID_KEY_ALIAS != '' && env.ANDROID_KEY_PASSWORD != '' }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/de-todo-un-tin-release.jks"
+          chmod 600 "$RUNNER_TEMP/de-todo-un-tin-release.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/de-todo-un-tin-release.jks" >> "$GITHUB_ENV"
+
+      - name: Build signed release APK
+        if: ${{ env.ANDROID_KEYSTORE_BASE64 != '' && env.ANDROID_KEYSTORE_PASSWORD != '' && env.ANDROID_KEY_ALIAS != '' && env.ANDROID_KEY_PASSWORD != '' }}
+        working-directory: android
+        run: gradle assembleRelease
+
+      - name: Verify Apklis signing certificate
+        if: ${{ env.ANDROID_KEYSTORE_BASE64 != '' && env.ANDROID_KEYSTORE_PASSWORD != '' && env.ANDROID_KEY_ALIAS != '' && env.ANDROID_KEY_PASSWORD != '' }}
+        shell: bash
+        run: |
+          APK="android/app/build/outputs/apk/release/app-release.apk"
+          APKSIGNER="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          "$APKSIGNER" verify --verbose "$APK"
+          ACTUAL=$("$APKSIGNER" verify --print-certs "$APK" | awk -F': ' '/Signer #1 certificate SHA-1 digest/ {print $2; exit}' | tr -d ':' | tr '[:lower:]' '[:upper:]')
+          EXPECTED="BA2B6D0B0924A5372C3810994164E77A0AE1A452"
+          echo "SHA-1 APK: $ACTUAL"
+          test "$ACTUAL" = "$EXPECTED" || { echo "ERROR: la llave no coincide con la huella registrada en Apklis"; exit 1; }
+
+      - name: Upload signed release APK
+        if: ${{ env.ANDROID_KEYSTORE_BASE64 != '' && env.ANDROID_KEYSTORE_PASSWORD != '' && env.ANDROID_KEY_ALIAS != '' && env.ANDROID_KEY_PASSWORD != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: De-todo-un-Tin-Android-APK-release-apklis
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
           retention-days: 30
+
+      - name: Explain release signing is waiting for the original key
+        if: ${{ env.ANDROID_KEYSTORE_BASE64 == '' || env.ANDROID_KEYSTORE_PASSWORD == '' || env.ANDROID_KEY_ALIAS == '' || env.ANDROID_KEY_PASSWORD == '' }}
+        run: echo "Release APK not generated: configure the original Apklis keystore and its GitHub Actions secrets first."
