@@ -1573,6 +1573,18 @@ class MainActivity : Activity() {
     }
 
     private inner class StoreWebViewClient : WebViewClient() {
+        override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
+            val pageUri = Uri.parse(url ?: HOME_URL)
+            val trusted = pageUri.scheme == "https" && pageUri.host == STORE_HOST &&
+                (pageUri.port == -1 || pageUri.port == 443)
+            if (!trusted) {
+                view.stopLoading()
+                if (pageUri.scheme == "https" || pageUri.scheme == "http") openExternal(pageUri)
+                return
+            }
+            super.onPageStarted(view, url, favicon)
+        }
+
         override fun onPageFinished(view: WebView, url: String?) {
             super.onPageFinished(view, url)
             val pageUri = Uri.parse(url ?: HOME_URL)
