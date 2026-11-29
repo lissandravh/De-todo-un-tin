@@ -1577,14 +1577,15 @@ class MainActivity : Activity() {
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
             val uri = request.url
             val scheme = uri.scheme ?: return true
+            val path = uri.path.orEmpty()
             if (scheme == "http" || scheme == "https") {
                 if (uri.host == STORE_HOST) {
                     when {
-                        uri.path == "/admin" || uri.path.startsWith("/admin/") -> { navigateHome(); return true }
-                        uri.path == "/taxi" -> { navigateTaxi(); return true }
-                        uri.path == "/carrito" -> { navigateCart(); return true }
-                        uri.path == "/transportes" -> { openInfoRoute(Screen.TRANSPORTS, TRANSPORTS_URL); return true }
-                        uri.path == "/informacion" -> { openInfoRoute(Screen.PAYMENTS, PAYMENTS_URL); return true }
+                        path == "/admin" || path.startsWith("/admin/") -> { navigateHome(); return true }
+                        path == "/taxi" -> { navigateTaxi(); return true }
+                        path == "/carrito" -> { navigateCart(); return true }
+                        path == "/transportes" -> { openInfoRoute(Screen.TRANSPORTS, TRANSPORTS_URL); return true }
+                        path == "/informacion" -> { openInfoRoute(Screen.PAYMENTS, PAYMENTS_URL); return true }
                         uri.fragment == "catalogo" -> { navigateCatalog(); return true }
                     }
                     return false
