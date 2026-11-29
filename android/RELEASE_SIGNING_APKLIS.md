@@ -63,3 +63,6 @@ Paste it directly into the GitHub secret field. Never put it in a repository fil
 The branch workflow always runs Android lint and builds a debug QA APK. It creates a release APK only when all four secrets exist. Before uploading the release APK, it runs `apksigner verify` and compares the embedded certificate SHA-1 with the registered Apklis fingerprint. A mismatch fails the release job.
 
 If no matching keystore can be found, stop before release signing and contact Apklis support about the account's registered certificate and the official recovery process. A new keystore will have a different fingerprint and may not be accepted as an update.
+
+
+CI validation note: the Android release workflow is re-run after the original Apklis keystore secrets are configured, and the generated APK certificate SHA-1 must match the registered fingerprint before publication.
