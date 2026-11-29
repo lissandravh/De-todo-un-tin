@@ -9,12 +9,14 @@ import android.os.Bundle
 import android.view.Gravity
 import android.view.View
 import android.webkit.CookieManager
+import android.webkit.SslErrorHandler
+import android.webkit.WebResourceError
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
+import org.json.JSONObject
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
-import android.webkit.WebResourceRequest
-import android.webkit.WebView
-import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -187,15 +189,16 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.rgb(247, 249, 252))
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
-            settings.databaseEnabled = true
+            settings.databaseEnabled = false
             settings.loadsImagesAutomatically = true
-            settings.javaScriptCanOpenWindowsAutomatically = true
-            settings.allowFileAccess = true
-            settings.allowContentAccess = true
+            settings.javaScriptCanOpenWindowsAutomatically = false
+            settings.allowFileAccess = false
+            settings.allowContentAccess = false
             settings.setSupportMultipleWindows(false)
+            settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
+            settings.safeBrowsingEnabled = true
             CookieManager.getInstance().setAcceptCookie(true)
-            CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
-            addJavascriptInterface(AndroidNavigationBridge(), "AndroidNavigation")
+            CookieManager.getInstance().setAcceptThirdPartyCookies(this, false)
             webViewClient = StoreWebViewClient()
             webChromeClient = object : WebChromeClient() {
                 override fun onProgressChanged(view: WebView?, newProgress: Int) {
@@ -222,6 +225,31 @@ class MainActivity : Activity() {
                         fileCallback = null
                         Toast.makeText(this@MainActivity, "No se encontró un selector de archivos", Toast.LENGTH_SHORT).show()
                         false
+                    }
+                }
+            }
+        }
+
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+            WebViewCompat.addWebMessageListener(
+                webView,
+                "AndroidNavigationNative",
+                setOf("https://$STORE_HOST")
+            ) { _, message, sourceOrigin, isMainFrame, _ ->
+                if (!isMainFrame || sourceOrigin.scheme != "https" || sourceOrigin.host != STORE_HOST) {
+                    return@addWebMessageListener
+                }
+                val data = message.data ?: return@addWebMessageListener
+                val payload = runCatching { JSONObject(data) }.getOrNull()
+                    ?: return@addWebMessageListener
+                runOnUiThread {
+                    when (payload.optString("action")) {
+                        "updateCartCount" -> renderCartBadge(payload.optInt("count", 0))
+                        "openCatalog" -> navigateCatalog()
+                        "openTaxi" -> navigateTaxi()
+                        "openCart" -> navigateCart()
+                        "openHome" -> navigateHome()
+                        "openInfo" -> navigateInfo()
                     }
                 }
             }
@@ -1542,22 +1570,18 @@ class MainActivity : Activity() {
         updateNativeChrome()
     }
 
-    private inner class AndroidNavigationBridge {
-        @JavascriptInterface fun updateCartCount(count: Int) {
-            runOnUiThread { renderCartBadge(count) }
-        }
-        @JavascriptInterface fun openCatalog() { runOnUiThread { navigateCatalog() } }
-        @JavascriptInterface fun openTaxi() { runOnUiThread { navigateTaxi() } }
-        @JavascriptInterface fun openCart() { runOnUiThread { navigateCart() } }
-        @JavascriptInterface fun openHome() { runOnUiThread { navigateHome() } }
-        @JavascriptInterface fun openInfo() { runOnUiThread { navigateInfo() } }
-    }
-
     private inner class StoreWebViewClient : WebViewClient() {
         override fun onPageFinished(view: WebView, url: String?) {
             super.onPageFinished(view, url)
+            val pageUri = Uri.parse(url ?: HOME_URL)
+            if (pageUri.scheme != "https" || pageUri.host != STORE_HOST || (pageUri.port != -1 && pageUri.port != 443)) {
+                view.stopLoading()
+                if (pageUri.scheme == "https" || pageUri.scheme == "http") openExternal(pageUri)
+                return
+            }
+            installAndroidBridge()
             splashPanel.visibility = View.GONE
-            val path = Uri.parse(url ?: HOME_URL).path.orEmpty()
+            val path = pageUri.path.orEmpty()
             if (path == "/admin" || path.startsWith("/admin/")) {
                 view.loadUrl(HOME_URL)
                 return
@@ -1578,8 +1602,7 @@ class MainActivity : Activity() {
             val uri = request.url
             val scheme = uri.scheme ?: return true
             val path = uri.path.orEmpty()
-            if (scheme == "http" || scheme == "https") {
-                if (uri.host == STORE_HOST) {
+            if (scheme == "https" && uri.host == STORE_HOST && (uri.port == -1 || uri.port == 443)) {
                     when {
                         path == "/admin" || path.startsWith("/admin/") -> { navigateHome(); return true }
                         path == "/taxi" -> { navigateTaxi(); return true }
@@ -1588,16 +1611,20 @@ class MainActivity : Activity() {
                         path == "/informacion" -> { openInfoRoute(Screen.PAYMENTS, PAYMENTS_URL); return true }
                         uri.fragment == "catalogo" -> { navigateCatalog(); return true }
                     }
-                    return false
-                }
+                return false
+            }
+            if (scheme == "http" || scheme == "https") {
                 openExternal(uri)
                 return true
             }
-            openExternal(uri)
             return true
         }
 
-        override fun onReceivedError(view: WebView, request: WebResourceRequest, error: android.webkit.WebResourceError) {
+        override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: android.net.http.SslError) {
+            handler.cancel()
+        }
+
+        override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
             super.onReceivedError(view, request, error)
             if (request.isForMainFrame) {
                 splashPanel.visibility = View.GONE
@@ -1607,7 +1634,26 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun installAndroidBridge() {
+        val script = """
+            (function() {
+              var nativeBridge = window.AndroidNavigationNative;
+              if (!nativeBridge || window.AndroidNavigation) return;
+              window.AndroidNavigation = {
+                updateCartCount: function(count) { nativeBridge.postMessage(JSON.stringify({action:'updateCartCount', count:Number(count)||0})); },
+                openCatalog: function() { nativeBridge.postMessage(JSON.stringify({action:'openCatalog'})); },
+                openTaxi: function() { nativeBridge.postMessage(JSON.stringify({action:'openTaxi'})); },
+                openCart: function() { nativeBridge.postMessage(JSON.stringify({action:'openCart'})); },
+                openHome: function() { nativeBridge.postMessage(JSON.stringify({action:'openHome'})); },
+                openInfo: function() { nativeBridge.postMessage(JSON.stringify({action:'openInfo'})); }
+              };
+            })();
+        """.trimIndent()
+        webView.evaluateJavascript(script, null)
+    }
+
     private fun openExternal(uri: Uri) {
+        if (uri.scheme?.lowercase() !in setOf("https", "http", "tel", "mailto")) return
         try {
             startActivity(Intent(Intent.ACTION_VIEW, uri))
         } catch (_: ActivityNotFoundException) {
