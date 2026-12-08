@@ -24,88 +24,51 @@ export default function Header() {
   }, [open]);
 
   return (
-    <header className="site-header">
-      <div className="header-inner">
-        <Link href="/" className="brand">
-          <span className="brand-icon">
+    <header className="sticky top-0 z-30 flex h-[78px] items-center border-b border-line bg-white max-[600px]:h-[70px]">
+      <div className="mx-auto flex w-[calc(100%_-_48px)] max-w-[1160px] items-center justify-between gap-6 max-[600px]:w-[calc(100%_-_28px)] max-[600px]:gap-2.5">
+        <Link href="/" className="flex items-center gap-[11px] font-display text-[1.08rem] font-extrabold leading-[1.15] max-[600px]:gap-2 max-[600px]:text-[.95rem]">
+          <span className="grid h-[43px] w-[43px] place-items-center rounded-[13px] bg-brand text-white max-[600px]:h-[38px] max-[600px]:w-[38px]">
             <Store size={22} />
           </span>
           <span>
-            De todo un Tin<small>Tu tienda, a tu manera</small>
+            De todo un Tin<small className="mt-1 block font-sans text-[.7rem] font-medium tracking-normal text-muted">Tu tienda, a tu manera</small>
           </span>
         </Link>
 
-        {/* Nav escritorio — igual que antes */}
-        <nav className="desktop-nav">
-          <Link href="/">Catálogo</Link>
-          <Link href="/transportes">Transportes</Link>
-          <Link href="/informacion">Pagos y entregas</Link>
-          <Link className="cart-link" href="/carrito">
-            <ShoppingCart size={19} /> Carrito <b>{count}</b>
+        {/* Nav escritorio */}
+        <nav className="hidden items-center gap-[30px] text-[.9rem] font-semibold md:flex max-[600px]:gap-2.5">
+          <Link className="text-[#43516a] hover:text-brand max-[600px]:hidden" href="/#catalogo">Catálogo</Link>
+          <Link className="text-[#43516a] hover:text-brand max-[600px]:hidden" href="/transportes">Transportes</Link>
+          <Link className="text-[#43516a] hover:text-brand max-[600px]:hidden" href="/informacion">Pagos y entregas</Link>
+          <Link className="flex items-center gap-2 rounded-xl bg-sky px-[13px] py-2.5 text-brand max-[600px]:px-2.5 max-[600px]:py-[9px] max-[600px]:text-[.8rem]" href="/carrito">
+            <ShoppingCart size={19} /> Carrito <b className="grid h-[22px] min-w-[22px] place-items-center rounded-[20px] bg-brand text-[.72rem] text-white">{count}</b>
           </Link>
         </nav>
 
         {/* Menú móvil */}
-        <div ref={ref} style={{ position: 'relative', marginLeft: 'auto' }} className="mobile-menu">
+        <div ref={ref} className="relative ml-auto md:hidden">
           <button
             type="button"
             aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: 40,
-              height: 40,
-              borderRadius: 10,
-              border: '1px solid #e5e7eb',
-              background: '#fff',
-              color: '#111827',
-              cursor: 'pointer',
-              transition: 'background .15s, box-shadow .15s',
-              boxShadow: open ? '0 2px 8px rgba(0,0,0,.08)' : 'none',
-            }}
+            className={`inline-flex h-10 w-10 items-center justify-center rounded-[10px] border border-[#e5e7eb] bg-white text-[#111827] transition-[background,box-shadow] ${open ? 'shadow-[0_2px_8px_rgba(0,0,0,.08)]' : ''}`}
           >
             {open ? <X size={20} /> : <Menu size={20} />}
           </button>
 
           {open && (
             <>
-              {/* Backdrop suave */}
-              <div
-                onClick={() => setOpen(false)}
-                style={{
-                  position: 'fixed',
-                  inset: 0,
-                  background: 'rgba(0,0,0,0.25)',
-                  zIndex: 40,
-                  animation: 'fadeIn .15s ease',
-                }}
-              />
-              {/* Panel */}
+              <div onClick={() => setOpen(false)} className="fixed inset-0 z-40 bg-black/25" />
               <div
                 role="menu"
-                style={{
-                  position: 'absolute',
-                  top: 'calc(100% + 8px)',
-                  right: 0,
-                  minWidth: 230,
-                  background: '#fff',
-                  borderRadius: 14,
-                  border: '1px solid #eceef1',
-                  boxShadow: '0 12px 32px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.06)',
-                  padding: 8,
-                  zIndex: 50,
-                  animation: 'dropIn .18s ease',
-                  transformOrigin: 'top right',
-                }}
+                className="absolute right-0 top-[calc(100%_+_8px)] z-50 min-w-[230px] rounded-[14px] border border-[#eceef1] bg-white p-2 shadow-[0_12px_32px_rgba(0,0,0,0.12),0_2px_8px_rgba(0,0,0,0.06)]"
               >
-                <MenuLink href="/" onClick={() => setOpen(false)}>Catálogo</MenuLink>
+                <MenuLink href="/#catalogo" onClick={() => setOpen(false)}>Catálogo</MenuLink>
                 <MenuLink href="/transportes" onClick={() => setOpen(false)}>Transportes</MenuLink>
                 <MenuLink href="/informacion" onClick={() => setOpen(false)}>Pagos y entregas</MenuLink>
 
-                <div style={{ height: 1, background: '#f1f3f5', margin: '6px 4px' }} />
+                <div className="mx-1 my-1.5 h-px bg-[#f1f3f5]" />
 
                 <MenuLink
                   href="/carrito"
@@ -120,19 +83,6 @@ export default function Header() {
           )}
         </div>
       </div>
-
-      <style jsx>{`
-        .mobile-menu { display: none; }
-        @media (max-width: 767px) {
-          .desktop-nav { display: none !important; }
-          .mobile-menu { display: block; }
-        }
-        @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
-        @keyframes dropIn {
-          from { opacity: 0; transform: translateY(-6px) scale(.97) }
-          to   { opacity: 1; transform: translateY(0) scale(1) }
-        }
-      `}</style>
     </header>
   );
 }
@@ -154,35 +104,12 @@ function MenuLink({
     <Link
       href={href}
       onClick={onClick}
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 10,
-        padding: '10px 12px',
-        borderRadius: 8,
-        color: '#111827',
-        textDecoration: 'none',
-        fontSize: 15,
-        fontWeight: 500,
-      }}
-      onMouseEnter={(e) => (e.currentTarget.style.background = '#f5f7fa')}
-      onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+      className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-[15px] font-medium text-[#111827] hover:bg-[#f5f7fa]"
     >
       {icon}
-      <span style={{ flex: 1 }}>{children}</span>
+      <span className="flex-1">{children}</span>
       {badge !== undefined && badge > 0 && (
-        <span
-          style={{
-            background: '#111827',
-            color: '#fff',
-            fontSize: 12,
-            fontWeight: 700,
-            borderRadius: 999,
-            padding: '1px 7px',
-            minWidth: 20,
-            textAlign: 'center',
-          }}
-        >
+        <span className="min-w-5 rounded-full bg-[#111827] px-[7px] py-px text-center text-xs font-bold text-white">
           {badge}
         </span>
       )}

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { supabase, supabaseConfigured } from '@/lib/supabase';
 import type { Category, Product, StoreSettings } from '@/lib/types';
 import { DEFAULT_SETTINGS } from '@/lib/types';
-import { LogIn, LogOut, Plus, Save, Trash2, Package, Settings, Tags, Search } from 'lucide-react';
+import { LogIn, LogOut, Plus, Save, Trash2, Package, Settings, Tags, Search, Pencil, ArrowUp, ArrowDown } from 'lucide-react';
 
 const BLANK_PRODUCT = {
   name: '',
@@ -15,6 +15,20 @@ const BLANK_PRODUCT = {
   category_id: '',
   image_url: '',
 };
+
+const INNER = 'mx-auto w-[calc(100%_-_48px)] max-w-[1100px] px-5 py-10 max-[600px]:w-[calc(100%_-_30px)] max-[480px]:px-4 max-[480px]:py-6';
+const ADMIN_INNER = 'mx-auto w-[calc(100%_-_48px)] max-w-[1160px] px-5 py-10 max-[600px]:w-[calc(100%_-_30px)] max-[480px]:px-4 max-[480px]:py-6';
+const LABEL = 'flex flex-col gap-2 text-[.84rem] font-bold text-[#34445e]';
+const INPUT = 'w-full min-w-0 rounded-[9px] border border-[#dce4f0] bg-white px-[13px] py-3 font-normal text-ink outline-none focus:border-[#80a9ff] focus:shadow-[0_0_0_3px_#155eef12]';
+const FORM_CARD = 'rounded-2xl border border-line bg-white p-6 max-[600px]:p-[18px]';
+const BTN = 'inline-flex items-center justify-center gap-[9px] rounded-[11px] px-[17px] py-[13px] text-[.9rem] font-bold transition-[transform,background] duration-150 hover:-translate-y-px';
+const BTN_PRIMARY = `${BTN} bg-brand text-white hover:bg-[#0f4bc5]`;
+const BTN_OUTLINE = `${BTN} border border-[#ccd8eb] bg-white text-[#29456f]`;
+const ICON_BTN = 'grid h-8 w-8 flex-shrink-0 place-items-center rounded-lg border border-line bg-white text-[#63728a] transition-colors hover:border-[#9bb7ed] hover:text-brand disabled:opacity-[.35]';
+const ICON_BTN_DANGER = 'grid h-8 w-8 flex-shrink-0 place-items-center rounded-lg border border-line bg-white text-[#63728a] transition-colors hover:border-[#f0bdc5] hover:text-[#bc3347] disabled:opacity-[.35]';
+const EMPTY_STATE = 'flex flex-col items-center gap-2.5 rounded-[18px] border border-dashed border-[#cbd8eb] bg-white px-5 py-[55px] text-center text-muted';
+const FORM_ERROR = 'rounded-[9px] border border-[#f7cdd2] bg-[#fff0f0] p-3 text-[.85rem] text-[#a21e32]';
+const MUTED_SMALL = 'text-[.77rem] leading-[1.6] text-muted';
 
 async function convertImageToWebp(source: Blob): Promise<Blob> {
   const bitmap = await createImageBitmap(source);
@@ -60,7 +74,7 @@ export default function AdminPage() {
 
   const [newCategory, setNewCategory] = useState('');
   const [editingCategoryId, setEditingCategoryId] = useState<string | null>(null);
-const [editingCategoryName, setEditingCategoryName] = useState('');
+  const [editingCategoryName, setEditingCategoryName] = useState('');
   const [draft, setDraft] = useState(BLANK_PRODUCT);
   const [editId, setEditId] = useState<string | null>(null);
   const [imageConversionRunning, setImageConversionRunning] = useState(false);
@@ -79,9 +93,6 @@ const [editingCategoryName, setEditingCategoryName] = useState('');
     return normalizeSearchText(product.name).includes(normalizedProductSearch);
   });
 
-  // ------------------------------------------------------------
-  // Sesión
-  // ------------------------------------------------------------
   useEffect(() => {
     if (!supabase) {
       setAuthChecked(true);
@@ -101,9 +112,6 @@ const [editingCategoryName, setEditingCategoryName] = useState('');
     return () => subscription.unsubscribe();
   }, []);
 
-  // ------------------------------------------------------------
-  // Rol + datos
-  // ------------------------------------------------------------
   useEffect(() => {
     if (!supabase || !session) {
       setRoleChecked(true);
@@ -142,7 +150,7 @@ const [editingCategoryName, setEditingCategoryName] = useState('');
 
       const [p, c, s] = await Promise.all([
         supabase!.from('products').select('*').order('created_at', { ascending: false }),
-supabase!.from('categories').select('*').order('position').order('name'),
+        supabase!.from('categories').select('*').order('position').order('name'),
         supabase!.from('store_settings').select('*').eq('id', 1).maybeSingle(),
       ]);
 
@@ -157,9 +165,6 @@ supabase!.from('categories').select('*').order('position').order('name'),
     };
   }, [session]);
 
-  // ------------------------------------------------------------
-  // Acciones: auth
-  // ------------------------------------------------------------
   async function login(e: React.FormEvent) {
     e.preventDefault();
     if (!supabase) {
@@ -181,9 +186,6 @@ supabase!.from('categories').select('*').order('position').order('name'),
     setMessage('');
   }
 
-  // ------------------------------------------------------------
-  // Acciones: productos
-  // ------------------------------------------------------------
   async function refreshProducts() {
     if (!supabase) return;
     const { data } = await supabase
@@ -312,9 +314,6 @@ supabase!.from('categories').select('*').order('position').order('name'),
     refreshProducts();
   }
 
-  // ------------------------------------------------------------
-  // Acciones: categorías
-  // ------------------------------------------------------------
   async function addCategory(e: React.FormEvent) {
     e.preventDefault();
     if (!supabase || !isAdmin || !newCategory.trim()) return;
@@ -349,9 +348,6 @@ supabase!.from('categories').select('*').order('position').order('name'),
     if (data) setCategories(data as Category[]);
   }
 
-  // ------------------------------------------------------------
-// Acciones: editar nombre de categoría
-// ------------------------------------------------------------
 function startEditCategory(c: Category) {
   setEditingCategoryId(c.id);
   setEditingCategoryName(c.name);
@@ -398,9 +394,7 @@ async function saveCategoryName(id: string) {
     .order('name');
   if (data) setCategories(data as Category[]);
 }
-  // ------------------------------------------------------------
-// Acciones: reordenar categorías
-// ------------------------------------------------------------
+
 async function moveCategory(id: string, direction: 'up' | 'down') {
   if (!supabase || !isAdmin) return;
 
@@ -414,18 +408,15 @@ async function moveCategory(id: string, direction: 'up' | 'down') {
   const a = sorted[index];
   const b = sorted[swapWith];
 
-  // Intercambio de posiciones
   const newA = { ...a, position: b.position };
   const newB = { ...b, position: a.position };
 
-  // Actualización optimista (se ve al instante)
   setCategories(
     categories
       .map((c) => (c.id === a.id ? newA : c.id === b.id ? newB : c))
       .sort((x, y) => x.position - y.position)
   );
 
-  // Persistir en Supabase
   const [r1, r2] = await Promise.all([
     supabase.from('categories').update({ position: newA.position }).eq('id', newA.id),
     supabase.from('categories').update({ position: newB.position }).eq('id', newB.id),
@@ -433,7 +424,6 @@ async function moveCategory(id: string, direction: 'up' | 'down') {
 
   if (r1.error || r2.error) {
     setMessage(`No se pudo reordenar: ${r1.error?.message || r2.error?.message}`);
-    // Revertir recargando desde BD
     const { data } = await supabase
       .from('categories')
       .select('*')
@@ -445,9 +435,6 @@ async function moveCategory(id: string, direction: 'up' | 'down') {
   }
 }
 
-  // ------------------------------------------------------------
-  // Acciones: configuración
-  // ------------------------------------------------------------
   async function saveSettings(e: React.FormEvent) {
     e.preventDefault();
     if (!supabase || !isAdmin) return;
@@ -455,77 +442,60 @@ async function moveCategory(id: string, direction: 'up' | 'down') {
     setMessage(error ? `No se pudo guardar: ${error.message}` : 'Configuración guardada.');
   }
 
-  // ------------------------------------------------------------
-  // Render: Supabase no configurado
-  // ------------------------------------------------------------
   if (!supabaseConfigured) {
     return (
-      <section className="inner-page admin-page">
-        <div className="page-title">
-          <span className="eyebrow blue">ADMINISTRACIÓN</span>
-          <h1>Panel de tu tienda</h1>
-          <p>Gestiona productos, categorías y detalles de entrega.</p>
+      <section className={ADMIN_INNER}>
+        <div className="mb-[35px]">
+          <span className="text-[.7rem] font-extrabold tracking-[.13em] text-brand">ADMINISTRACIÓN</span>
+          <h1 className="my-2.5 font-display text-[clamp(2.2rem,4vw,3.1rem)] font-bold tracking-[-.035em] max-[600px]:text-[2.25rem]">Panel de tu tienda</h1>
+          <p className="m-0 text-base leading-[1.6] text-muted">Gestiona productos, categorías y detalles de entrega.</p>
         </div>
-        <div className="admin-warning">
-          <h2>Falta conectar la base de datos</h2>
-          <p>
+        <div className="max-w-[700px] rounded-2xl border border-[#f5df9e] bg-[#fff8e7] p-[25px]">
+          <h2 className="font-display text-[1.5rem] font-bold">Falta conectar la base de datos</h2>
+          <p className="leading-[1.7] text-[#745516]">
             Para habilitar el panel, crea un proyecto en Supabase, ejecuta{' '}
-            <code>supabase/schema.sql</code> y completa las variables de entorno en{' '}
-            <code>.env.local</code>. Después reinicia el servidor.
+            <code className="rounded bg-[#fff1c8] px-[5px] py-0.5">supabase/schema.sql</code> y completa las variables de entorno en{' '}
+            <code className="rounded bg-[#fff1c8] px-[5px] py-0.5">.env.local</code>. Después reinicia el servidor.
           </p>
         </div>
       </section>
     );
   }
 
-  // Render: comprobando sesión
   if (!authChecked) {
     return (
-      <section className="inner-page admin-page">
-        <div className="empty-state">Comprobando sesión…</div>
+      <section className={ADMIN_INNER}>
+        <div className={EMPTY_STATE}>Comprobando sesión…</div>
       </section>
     );
   }
 
-  // Render: sin sesión → login
   if (!session) {
     return (
-      <section className="inner-page admin-page">
-        <div className="page-title">
-          <span className="eyebrow blue">ACCESO PRIVADO</span>
-          <h1>Administración</h1>
-          <p>Esta sección es solo para la persona administradora.</p>
+      <section className={ADMIN_INNER}>
+        <div className="mb-[35px]">
+          <span className="text-[.7rem] font-extrabold tracking-[.13em] text-brand">ACCESO PRIVADO</span>
+          <h1 className="my-2.5 font-display text-[clamp(2.2rem,4vw,3.1rem)] font-bold tracking-[-.035em] max-[600px]:text-[2.25rem]">Administración</h1>
+          <p className="m-0 text-base leading-[1.6] text-muted">Esta sección es solo para la persona administradora.</p>
         </div>
-        <form className="login-card" onSubmit={login}>
-          <span className="admin-logo">
+        <form className="flex max-w-[430px] flex-col gap-[18px] rounded-[18px] border border-line bg-white p-7 shadow-card" onSubmit={login}>
+          <span className="grid h-12 w-12 place-items-center rounded-[14px] bg-sky text-brand">
             <LogIn size={25} />
           </span>
-          <h2>Iniciar sesión</h2>
-          <label>
+          <h2 className="m-0 font-display text-[1.5rem] font-bold">Iniciar sesión</h2>
+          <label className={LABEL}>
             Correo electrónico
-            <input
-              required
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete="username"
-            />
+            <input className={INPUT} required type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" />
           </label>
-          <label>
+          <label className={LABEL}>
             Contraseña
-            <input
-              required
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete="current-password"
-            />
+            <input className={INPUT} required type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
           </label>
-          {message && <p className="form-error">{message}</p>}
-          <button className="button button-primary full-button" disabled={busy}>
+          {message && <p className={`${FORM_ERROR} m-0`}>{message}</p>}
+          <button className={`${BTN_PRIMARY} w-full`} disabled={busy}>
             {busy ? 'Entrando…' : 'Entrar al panel'}
           </button>
-          <p className="muted small">
+          <p className={`${MUTED_SMALL} mb-0`}>
             Crea primero el usuario en Supabase Authentication y asígnale el rol admin mediante SQL.
           </p>
         </form>
@@ -533,23 +503,21 @@ async function moveCategory(id: string, direction: 'up' | 'down') {
     );
   }
 
-  // Render: verificando rol
   if (!roleChecked) {
     return (
-      <section className="inner-page admin-page">
-        <div className="empty-state">Verificando permisos…</div>
+      <section className={ADMIN_INNER}>
+        <div className={EMPTY_STATE}>Verificando permisos…</div>
       </section>
     );
   }
 
-  // Render: no admin
   if (!isAdmin) {
     return (
-      <section className="inner-page">
-        <div className="admin-warning">
-          <h2>Acceso denegado</h2>
-          <p>{message || 'Tu usuario no tiene el rol de administrador.'}</p>
-          <button className="button button-outline" onClick={logout}>
+      <section className={INNER}>
+        <div className="max-w-[700px] rounded-2xl border border-[#f5df9e] bg-[#fff8e7] p-[25px]">
+          <h2 className="font-display text-[1.5rem] font-bold">Acceso denegado</h2>
+          <p className="leading-[1.7] text-[#745516]">{message || 'Tu usuario no tiene el rol de administrador.'}</p>
+          <button className={BTN_OUTLINE} onClick={logout}>
             Cerrar sesión
           </button>
         </div>
@@ -557,113 +525,85 @@ async function moveCategory(id: string, direction: 'up' | 'down') {
     );
   }
 
-  // ------------------------------------------------------------
-  // Render: panel de admin
-  // ------------------------------------------------------------
   return (
-    <section className="inner-page admin-page">
-      <div className="admin-heading">
+    <section className={ADMIN_INNER}>
+      <div className="mb-[25px] flex items-center justify-between gap-5 max-[600px]:items-start">
         <div>
-          <span className="eyebrow blue">PANEL DE CONTROL</span>
-          <h1>Hola, administradora</h1>
-          <p>Actualiza el catálogo y la información de tu tienda.</p>
+          <span className="text-[.7rem] font-extrabold tracking-[.13em] text-brand">PANEL DE CONTROL</span>
+          <h1 className="my-2 font-display text-[2.5rem] font-bold tracking-[-.035em] max-[600px]:text-[2rem]">Hola, administradora</h1>
+          <p className="m-0 text-muted">Actualiza el catálogo y la información de tu tienda.</p>
         </div>
-        <button className="button button-outline" onClick={logout}>
+        <button className={BTN_OUTLINE} onClick={logout}>
           <LogOut size={16} /> Salir
         </button>
       </div>
 
-      <div className="admin-stats">
-        <div>
-          <Package size={21} />
-          <span>Productos</span>
-          <strong>{products.length}</strong>
+      <div className="mb-7 grid grid-cols-3 gap-[15px] max-[600px]:gap-2">
+        <div className="grid grid-cols-[30px_1fr] items-center gap-x-2.5 gap-y-[5px] rounded-[14px] border border-line bg-white p-[18px] max-[600px]:grid-cols-1 max-[600px]:gap-[5px] max-[600px]:px-2 max-[600px]:py-3">
+          <Package size={21} className="row-span-2 text-brand max-[600px]:row-auto" />
+          <span className="text-[.8rem] text-muted max-[600px]:text-[.7rem]">Productos</span>
+          <strong className="font-display text-[1.5rem] font-extrabold max-[600px]:text-[1.25rem]">{products.length}</strong>
         </div>
-        <div>
-          <Tags size={21} />
-          <span>Categorías</span>
-          <strong>{categories.length}</strong>
+        <div className="grid grid-cols-[30px_1fr] items-center gap-x-2.5 gap-y-[5px] rounded-[14px] border border-line bg-white p-[18px] max-[600px]:grid-cols-1 max-[600px]:gap-[5px] max-[600px]:px-2 max-[600px]:py-3">
+          <Tags size={21} className="row-span-2 text-brand max-[600px]:row-auto" />
+          <span className="text-[.8rem] text-muted max-[600px]:text-[.7rem]">Categorías</span>
+          <strong className="font-display text-[1.5rem] font-extrabold max-[600px]:text-[1.25rem]">{categories.length}</strong>
         </div>
-        <div>
-          <Settings size={21} />
-          <span>Disponibles</span>
-          <strong>{products.filter((p) => p.available && p.stock > 0).length}</strong>
+        <div className="grid grid-cols-[30px_1fr] items-center gap-x-2.5 gap-y-[5px] rounded-[14px] border border-line bg-white p-[18px] max-[600px]:grid-cols-1 max-[600px]:gap-[5px] max-[600px]:px-2 max-[600px]:py-3">
+          <Settings size={21} className="row-span-2 text-brand max-[600px]:row-auto" />
+          <span className="text-[.8rem] text-muted max-[600px]:text-[.7rem]">Disponibles</span>
+          <strong className="font-display text-[1.5rem] font-extrabold max-[600px]:text-[1.25rem]">{products.filter((p) => p.available && p.stock > 0).length}</strong>
         </div>
       </div>
 
-      <div className="admin-tabs">
-        <button className={tab === 'products' ? 'active' : ''} onClick={() => setTab('products')}>
+      <div className="mb-[22px] flex gap-1.5 overflow-auto border-b border-line">
+        <button className={`whitespace-nowrap border-0 border-b-[3px] bg-transparent px-4 py-[13px] font-bold max-[600px]:px-2.5 max-[600px]:py-3 max-[600px]:text-[.8rem] ${tab === 'products' ? 'border-brand text-brand' : 'border-transparent text-muted'}`} onClick={() => setTab('products')}>
           Productos
         </button>
-        <button className={tab === 'categories' ? 'active' : ''} onClick={() => setTab('categories')}>
+        <button className={`whitespace-nowrap border-0 border-b-[3px] bg-transparent px-4 py-[13px] font-bold max-[600px]:px-2.5 max-[600px]:py-3 max-[600px]:text-[.8rem] ${tab === 'categories' ? 'border-brand text-brand' : 'border-transparent text-muted'}`} onClick={() => setTab('categories')}>
           Categorías
         </button>
-        <button className={tab === 'settings' ? 'active' : ''} onClick={() => setTab('settings')}>
+        <button className={`whitespace-nowrap border-0 border-b-[3px] bg-transparent px-4 py-[13px] font-bold max-[600px]:px-2.5 max-[600px]:py-3 max-[600px]:text-[.8rem] ${tab === 'settings' ? 'border-brand text-brand' : 'border-transparent text-muted'}`} onClick={() => setTab('settings')}>
           Tienda, pagos y entrega
         </button>
       </div>
 
       {message && (
-        <p className="admin-message" role="status">
+        <p className="rounded-[9px] bg-[#eef5ff] px-3.5 py-3 text-[.85rem] text-[#174a9a]" role="status">
           {message}
         </p>
       )}
 
       {/* -------------------- TAB PRODUCTOS -------------------- */}
       {tab === 'products' && (
-        <div className="admin-columns">
-          <form className="form-card admin-editor" onSubmit={saveProduct}>
-            <h2>{editId ? 'Editar producto' : 'Añadir producto'}</h2>
+        <div className="grid grid-cols-[minmax(290px,.85fr)_minmax(0,1.15fr)] items-start gap-[22px] max-[850px]:grid-cols-1">
+          <form className={`${FORM_CARD} flex flex-col gap-4`} onSubmit={saveProduct}>
+            <h2 className="mb-0 font-display text-[1.2rem] font-bold">{editId ? 'Editar producto' : 'Añadir producto'}</h2>
 
-            <label>
+            <label className={LABEL}>
               Nombre del producto *
-              <input
-                required
-                value={draft.name}
-                onChange={(e) => setDraft({ ...draft, name: e.target.value })}
-              />
+              <input className={INPUT} required value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
             </label>
 
-            <label>
+            <label className={LABEL}>
               Descripción
-              <textarea
-                rows={3}
-                value={draft.description}
-                onChange={(e) => setDraft({ ...draft, description: e.target.value })}
-              />
+              <textarea className={`${INPUT} resize-y`} rows={3} value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} />
             </label>
 
-            <div className="form-grid">
-              <label>
+            <div className="grid grid-cols-2 gap-[17px] max-[600px]:grid-cols-1">
+              <label className={LABEL}>
                 Precio (USD) *
-                <input
-                  required
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  value={draft.price}
-                  onChange={(e) => setDraft({ ...draft, price: e.target.value })}
-                />
+                <input className={INPUT} required type="number" min="0" step="0.01" value={draft.price} onChange={(e) => setDraft({ ...draft, price: e.target.value })} />
               </label>
-              <label>
+              <label className={LABEL}>
                 Existencias *
-                <input
-                  required
-                  type="number"
-                  min="0"
-                  step="1"
-                  value={draft.stock}
-                  onChange={(e) => setDraft({ ...draft, stock: e.target.value })}
-                />
+                <input className={INPUT} required type="number" min="0" step="1" value={draft.stock} onChange={(e) => setDraft({ ...draft, stock: e.target.value })} />
               </label>
             </div>
 
-            <label>
+            <label className={LABEL}>
               Categoría
-              <select
-                value={draft.category_id}
-                onChange={(e) => setDraft({ ...draft, category_id: e.target.value })}
-              >
+              <select className={`${INPUT} cursor-pointer`} value={draft.category_id} onChange={(e) => setDraft({ ...draft, category_id: e.target.value })}>
                 <option value="">Sin categoría</option>
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -673,9 +613,10 @@ async function moveCategory(id: string, direction: 'up' | 'down') {
               </select>
             </label>
 
-            <label>
+            <label className={LABEL}>
               Fotografía
               <input
+                className={INPUT}
                 type="file"
                 accept="image/png,image/jpeg,image/webp,image/avif"
                 onChange={(e) => {
@@ -683,31 +624,27 @@ async function moveCategory(id: string, direction: 'up' | 'down') {
                   if (f) uploadImage(f);
                 }}
               />
-              <small>JPG, PNG, WebP o AVIF · máximo 5 MB. Se guardará optimizada en WebP.</small>
+              <small className="font-normal text-muted">JPG, PNG, WebP o AVIF · máximo 5 MB. Se guardará optimizada en WebP.</small>
             </label>
 
             {draft.image_url && (
-              <img className="admin-image-preview" src={draft.image_url} alt="Vista previa del producto" />
+              <img className="h-[150px] max-w-full rounded-[10px] bg-[#f3f6fb] object-contain" src={draft.image_url} alt="Vista previa del producto" />
             )}
 
-            <label className="checkbox-label">
-              <input
-                type="checkbox"
-                checked={draft.available}
-                onChange={(e) => setDraft({ ...draft, available: e.target.checked })}
-              />{' '}
+            <label className="flex flex-row items-center gap-[9px] text-[.84rem] font-bold text-[#34445e]">
+              <input className="h-[17px] w-[17px] accent-brand" type="checkbox" checked={draft.available} onChange={(e) => setDraft({ ...draft, available: e.target.checked })} />{' '}
               Mostrar como disponible
             </label>
 
-            <div className="editor-actions">
-              <button className="button button-primary" disabled={busy}>
+            <div className="flex flex-wrap gap-2.5">
+              <button className={BTN_PRIMARY} disabled={busy}>
                 <Save size={16} />
                 {busy ? 'Guardando…' : editId ? 'Guardar cambios' : 'Publicar producto'}
               </button>
               {editId && (
                 <button
                   type="button"
-                  className="button button-outline"
+                  className={BTN_OUTLINE}
                   onClick={() => {
                     setDraft(BLANK_PRODUCT);
                     setEditId(null);
@@ -719,25 +656,25 @@ async function moveCategory(id: string, direction: 'up' | 'down') {
             </div>
           </form>
 
-          <div className="admin-product-list">
-            <div style={{ marginBottom: '1rem' }}>
+          <div className="rounded-2xl border border-line bg-white p-5 max-[850px]:order-2">
+            <div className="mb-4">
               <button
                 type="button"
-                className="button button-outline"
+                className={BTN_OUTLINE}
                 onClick={convertExistingProductImages}
                 disabled={imageConversionRunning || products.every((product) => !product.image_url || /\.webp(?:$|[?#])/i.test(product.image_url))}
               >
                 {imageConversionRunning ? 'Convirtiendo fotos…' : 'Convertir fotos del catálogo a WebP'}
               </button>
-              {imageConversionProgress && <p className="muted small" role="status">{imageConversionProgress}</p>}
-              <p className="muted small">Optimiza las fotos existentes. Los archivos originales se conservan como respaldo.</p>
+              {imageConversionProgress && <p className={MUTED_SMALL} role="status">{imageConversionProgress}</p>}
+              <p className={MUTED_SMALL}>Optimiza las fotos existentes. Los archivos originales se conservan como respaldo.</p>
             </div>
-            <h2>Catálogo ({filteredProducts.length}{productSearch.trim() ? ` de ${products.length}` : ''})</h2>
-            <div style={{ position: 'relative', marginBottom: '1rem' }}>
+            <h2 className="font-display text-[1.2rem] font-bold">Catálogo ({filteredProducts.length}{productSearch.trim() ? ` de ${products.length}` : ''})</h2>
+            <div className="relative mb-4">
               <Search
                 size={18}
                 aria-hidden="true"
-                style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#64748b' }}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-[#64748b]"
               />
               <input
                 type="search"
@@ -745,30 +682,30 @@ async function moveCategory(id: string, direction: 'up' | 'down') {
                 onChange={(e) => setProductSearch(e.target.value)}
                 placeholder="Buscar por nombre o descripción..."
                 aria-label="Buscar productos por nombre o descripción"
-                style={{ width: '100%', boxSizing: 'border-box', padding: '0.75rem 0.75rem 0.75rem 2.5rem', border: '1px solid #cbd5e1', borderRadius: '10px' }}
+                className="w-full box-border rounded-[10px] border border-[#cbd5e1] py-3 pl-10 pr-3 outline-none focus:border-[#80a9ff]"
               />
             </div>
             {products.length === 0 ? (
-              <p className="muted">Aún no hay productos. Añade el primero.</p>
+              <p className="text-muted">Aún no hay productos. Añade el primero.</p>
             ) : filteredProducts.length === 0 ? (
-              <p className="muted">No se encontraron productos que coincidan con “{productSearch}”.</p>
+              <p className="text-muted">No se encontraron productos que coincidan con “{productSearch}”.</p>
             ) : (
               filteredProducts.map((p) => (
-                <article className="admin-product-row" key={p.id}>
-                  <div className="admin-row-image">
-                    {p.image_url ? <img src={p.image_url} alt="" /> : <Package size={20} />}
+                <article className="flex items-center gap-[11px] border-t border-line py-[13px]" key={p.id}>
+                  <div className="grid h-[53px] w-[53px] flex-shrink-0 place-items-center overflow-hidden rounded-[10px] bg-[#edf4ff] text-[#8ba2c7]">
+                    {p.image_url ? <img className="h-full w-full object-cover" src={p.image_url} alt="" /> : <Package size={20} />}
                   </div>
-                  <div className="admin-row-content">
-                    <strong>{p.name}</strong>
-                    <span>
+                  <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    <strong className="overflow-hidden text-ellipsis whitespace-nowrap">{p.name}</strong>
+                    <span className="text-[.77rem] text-muted">
                       ${Number(p.price).toFixed(2)} USD · Stock: {p.stock}
                     </span>
-                    <small className={p.available && p.stock > 0 ? 'status-good' : 'status-off'}>
+                    <small className={`text-[.7rem] font-bold ${p.available && p.stock > 0 ? 'text-good' : 'text-[#b34a42]'}`}>
                       {p.available && p.stock > 0 ? 'Disponible' : 'No disponible'}
                     </small>
                   </div>
                   <button
-                    className="icon-button"
+                    className={ICON_BTN}
                     onClick={() => {
                       setDraft({
                         name: p.name,
@@ -783,10 +720,10 @@ async function moveCategory(id: string, direction: 'up' | 'down') {
                     }}
                     aria-label={`Editar ${p.name}`}
                   >
-                    ✎
+                    <Pencil size={16} />
                   </button>
                   <button
-                    className="icon-button danger"
+                    className={ICON_BTN_DANGER}
                     onClick={() => deleteProduct(p.id)}
                     aria-label={`Eliminar ${p.name}`}
                   >
@@ -800,161 +737,107 @@ async function moveCategory(id: string, direction: 'up' | 'down') {
       )}
 
       {/* -------------------- TAB CATEGORÍAS -------------------- */}
-    {tab === 'categories' && (
-  <div className="form-card category-manager">
-    <h2>Gestionar categorías</h2>
-    <p className="muted">
-      Crea las categorías que necesites y usa las flechas para definir el orden en que
-      aparecerán en la tienda. Las primeras de la lista serán las primeras que vea el cliente.
-    </p>
+      {tab === 'categories' && (
+        <div className={`${FORM_CARD} max-w-[720px]`}>
+          <h2 className="mb-5 font-display text-[1.2rem] font-bold">Gestionar categorías</h2>
+          <p className="text-[.9rem] leading-[1.6] text-muted">
+            Crea las categorías que necesites y usa las flechas para definir el orden en que
+            aparecerán en la tienda. Las primeras de la lista serán las primeras que vea el cliente.
+          </p>
 
-    <form className="inline-form" onSubmit={addCategory}>
-      <input
-        required
-        value={newCategory}
-        onChange={(e) => setNewCategory(e.target.value)}
-        placeholder="Nombre de la categoría"
-      />
-      <button className="button button-primary">
-        <Plus size={16} /> Crear
-      </button>
-    </form>
+          <form className="my-[22px] flex gap-2.5 max-[600px]:flex-col" onSubmit={addCategory}>
+            <input
+              className={INPUT}
+              required
+              value={newCategory}
+              onChange={(e) => setNewCategory(e.target.value)}
+              placeholder="Nombre de la categoría"
+            />
+            <button className={`${BTN_PRIMARY} flex-shrink-0 max-[600px]:w-full`}>
+              <Plus size={16} /> Crear
+            </button>
+          </form>
 
-    {[...categories]
-      .sort((a, b) => a.position - b.position)
-      .map((c, index, arr) => (
-        <div className="category-row" key={c.id}>
-          {editingCategoryId === c.id ? (
-            // --- Modo edición ---
-            <div className="category-edit">
-              <input
-                autoFocus
-                value={editingCategoryName}
-                onChange={(e) => setEditingCategoryName(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') saveCategoryName(c.id);
-                  if (e.key === 'Escape') cancelEditCategory();
-                }}
-                aria-label={`Nuevo nombre para ${c.name}`}
-              />
-              <button
-                className="button button-primary"
-                type="button"
-                onClick={() => saveCategoryName(c.id)}
-              >
-                Guardar
-              </button>
-              <button
-                className="button button-outline"
-                type="button"
-                onClick={cancelEditCategory}
-              >
-                Cancelar
-              </button>
-            </div>
-          ) : (
-            // --- Modo lectura ---
-            <>
-              <span>{c.name}</span>
+          {[...categories]
+            .sort((a, b) => a.position - b.position)
+            .map((c, index, arr) => (
+              <div className="flex items-center justify-between border-t border-line py-[13px] font-semibold" key={c.id}>
+                {editingCategoryId === c.id ? (
+                  <div className="flex w-full items-center gap-2 max-[600px]:flex-wrap">
+                    <input
+                      autoFocus
+                      className="min-w-0 flex-1 rounded-[9px] border border-[#dce4f0] bg-white px-3 py-2.5 text-ink outline-none focus:border-[#80a9ff] focus:shadow-[0_0_0_3px_#155eef12] max-[600px]:basis-full"
+                      value={editingCategoryName}
+                      onChange={(e) => setEditingCategoryName(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') saveCategoryName(c.id);
+                        if (e.key === 'Escape') cancelEditCategory();
+                      }}
+                      aria-label={`Nuevo nombre para ${c.name}`}
+                    />
+                    <button className={`${BTN_PRIMARY} whitespace-nowrap px-3.5 py-2.5 text-[.85rem]`} type="button" onClick={() => saveCategoryName(c.id)}>
+                      Guardar
+                    </button>
+                    <button className={`${BTN_OUTLINE} whitespace-nowrap px-3.5 py-2.5 text-[.85rem]`} type="button" onClick={cancelEditCategory}>
+                      Cancelar
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <span>{c.name}</span>
 
-              <div className="category-actions">
-                <button
-                  className="icon-button"
-                  onClick={() => startEditCategory(c)}
-                  aria-label={`Editar ${c.name}`}
-                  title="Editar nombre"
-                >
-                  ✎
-                </button>
-                <button
-                  className="icon-button"
-                  onClick={() => moveCategory(c.id, 'up')}
-                  disabled={index === 0}
-                  aria-label={`Subir ${c.name}`}
-                  title="Subir"
-                >
-                  ↑
-                </button>
-                <button
-                  className="icon-button"
-                  onClick={() => moveCategory(c.id, 'down')}
-                  disabled={index === arr.length - 1}
-                  aria-label={`Bajar ${c.name}`}
-                  title="Bajar"
-                >
-                  ↓
-                </button>
-                <button
-                  className="icon-button danger"
-                  onClick={() => deleteCategory(c.id)}
-                  aria-label={`Eliminar categoría ${c.name}`}
-                >
-                  <Trash2 size={17} />
-                </button>
+                    <div className="flex items-center gap-1.5">
+                      <button className={ICON_BTN} onClick={() => startEditCategory(c)} aria-label={`Editar ${c.name}`} title="Editar nombre">
+                        <Pencil size={15} />
+                      </button>
+                      <button className={ICON_BTN} onClick={() => moveCategory(c.id, 'up')} disabled={index === 0} aria-label={`Subir ${c.name}`} title="Subir">
+                        <ArrowUp size={15} />
+                      </button>
+                      <button className={ICON_BTN} onClick={() => moveCategory(c.id, 'down')} disabled={index === arr.length - 1} aria-label={`Bajar ${c.name}`} title="Bajar">
+                        <ArrowDown size={15} />
+                      </button>
+                      <button className={ICON_BTN_DANGER} onClick={() => deleteCategory(c.id)} aria-label={`Eliminar categoría ${c.name}`}>
+                        <Trash2 size={17} />
+                      </button>
+                    </div>
+                  </>
+                )}
               </div>
-            </>
-          )}
+            ))}
         </div>
-      ))}
-  </div>
-)}
+      )}
 
       {/* -------------------- TAB CONFIGURACIÓN -------------------- */}
       {tab === 'settings' && (
-        <form className="form-card settings-form" onSubmit={saveSettings}>
-          <h2>Información general de la tienda</h2>
+        <form className={`${FORM_CARD} flex max-w-[720px] flex-col gap-[18px]`} onSubmit={saveSettings}>
+          <h2 className="mb-5 font-display text-[1.2rem] font-bold">Información general de la tienda</h2>
 
-          <label>
+          <label className={LABEL}>
             Número de WhatsApp (con código de país, solo números)
-            <input
-              required
-              value={settings.whatsapp}
-              onChange={(e) => setSettings({ ...settings, whatsapp: e.target.value })}
-            />
+            <input className={INPUT} required value={settings.whatsapp} onChange={(e) => setSettings({ ...settings, whatsapp: e.target.value })} />
           </label>
 
-          <label>
+          <label className={LABEL}>
             Dirección fija de recogida
-            <textarea
-              required
-              rows={2}
-              value={settings.pickup_address}
-              onChange={(e) => setSettings({ ...settings, pickup_address: e.target.value })}
-            />
+            <textarea className={`${INPUT} resize-y`} required rows={2} value={settings.pickup_address} onChange={(e) => setSettings({ ...settings, pickup_address: e.target.value })} />
           </label>
 
-          <label>
+          <label className={LABEL}>
             Tarifa fija de domicilio (USD)
-            <input
-              required
-              type="number"
-              min="0"
-              step="0.01"
-              value={settings.delivery_fee}
-              onChange={(e) => setSettings({ ...settings, delivery_fee: Number(e.target.value) })}
-            />
+            <input className={INPUT} required type="number" min="0" step="0.01" value={settings.delivery_fee} onChange={(e) => setSettings({ ...settings, delivery_fee: Number(e.target.value) })} />
           </label>
 
-          <label>
+          <label className={LABEL}>
             Detalles de domicilios
-            <textarea
-              rows={4}
-              value={settings.delivery_description}
-              onChange={(e) => setSettings({ ...settings, delivery_description: e.target.value })}
-            />
+            <textarea className={`${INPUT} resize-y`} rows={4} value={settings.delivery_description} onChange={(e) => setSettings({ ...settings, delivery_description: e.target.value })} />
           </label>
 
-          <label>
+          <label className={LABEL}>
             Métodos de pago
-            <textarea
-              rows={5}
-              value={settings.payment_methods}
-              onChange={(e) => setSettings({ ...settings, payment_methods: e.target.value })}
-              placeholder="Describe aquí los métodos de pago aceptados"
-            />
+            <textarea className={`${INPUT} resize-y`} rows={5} value={settings.payment_methods} onChange={(e) => setSettings({ ...settings, payment_methods: e.target.value })} placeholder="Describe aquí los métodos de pago aceptados" />
           </label>
 
-          <button className="button button-primary">
+          <button className={BTN_PRIMARY}>
             <Save size={16} /> Guardar configuración
           </button>
         </form>

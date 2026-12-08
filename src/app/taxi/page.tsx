@@ -45,6 +45,12 @@ const PAYMENTS: { value: Payment; label: string; emoji: string }[] = [
   { value: 'transferencia', label: 'Transferencia', emoji: '💳' },
 ];
 
+const INNER = 'mx-auto w-[calc(100%_-_48px)] max-w-[1100px] px-5 py-10 max-[600px]:w-[calc(100%_-_30px)] max-[480px]:px-4 max-[480px]:py-6';
+const LABEL = 'flex flex-col gap-2 text-[.84rem] font-bold text-[#34445e]';
+const INPUT = 'w-full min-w-0 rounded-[9px] border border-[#dce4f0] bg-white px-[13px] py-3 font-normal text-ink outline-none focus:border-[#80a9ff] focus:shadow-[0_0_0_3px_#155eef12]';
+const FORM_CARD = 'rounded-2xl border border-line bg-white p-6 max-[600px]:p-[18px]';
+const BTN_PRIMARY = 'inline-flex items-center justify-center gap-[9px] rounded-[11px] px-[17px] py-[13px] text-[.9rem] font-bold transition-[transform,background] duration-150 hover:-translate-y-px bg-brand text-white hover:bg-[#0f4bc5]';
+
 export default function TaxiPage() {
   const [form, setForm] = useState<TaxiForm>(initial);
   const [error, setError] = useState('');
@@ -97,48 +103,35 @@ export default function TaxiPage() {
   }
 
   return (
-    <section className="inner-page taxi-page">
-      <div className="page-title">
-        <span className="eyebrow blue">SERVICIO DE TAXI</span>
-        <h1>Solicita tu viaje</h1>
-        <p>Completa los datos y te enviamos la solicitud por WhatsApp para cotizar tu viaje.</p>
+    <section className={INNER}>
+      <div className="mb-[35px]">
+        <span className="text-[.7rem] font-extrabold tracking-[.13em] text-brand">SERVICIO DE TAXI</span>
+        <h1 className="my-2.5 font-display text-[clamp(2.2rem,4vw,3.1rem)] font-bold tracking-[-.035em] max-[600px]:text-[2.25rem]">Solicita tu viaje</h1>
+        <p className="m-0 text-base leading-[1.6] text-muted">Completa los datos y te enviamos la solicitud por WhatsApp para cotizar tu viaje.</p>
       </div>
 
-      <form className="checkout-layout" onSubmit={submit}>
-        <div className="checkout-form">
-          <section className="form-card">
-            <h2>Ruta del viaje</h2>
+      <form className="grid grid-cols-[minmax(0,1.45fr)_minmax(280px,.8fr)] items-start gap-6 max-[850px]:grid-cols-1" onSubmit={submit}>
+        <div className="flex flex-col gap-[18px]">
+          <section className={FORM_CARD}>
+            <h2 className="mb-5 font-display text-[1.2rem] font-bold">Ruta del viaje</h2>
 
-            <label>
+            <label className={LABEL}>
               📍 Origen (calle, entre calles, reparto y municipio) *
-              <input
-                required
-                value={form.origin}
-                onChange={(e) => update('origin', e.target.value)}
-                placeholder="Ej. Calle 23 #456, entre 10 y 12, Vedado, Plaza de la Revolución"
-              />
+              <input className={INPUT} required value={form.origin} onChange={(e) => update('origin', e.target.value)} placeholder="Ej. Calle 23 #456, entre 10 y 12, Vedado, Plaza de la Revolución" />
             </label>
 
-            <label>
+            <label className={`${LABEL} mt-[18px]`}>
               📍 Destino (calle, entre calles, reparto y municipio) *
-              <input
-                required
-                value={form.destination}
-                onChange={(e) => update('destination', e.target.value)}
-                placeholder="Ej. Calle 1ra #100, entre A y B, Miramar, Playa"
-              />
+              <input className={INPUT} required value={form.destination} onChange={(e) => update('destination', e.target.value)} placeholder="Ej. Calle 1ra #100, entre A y B, Miramar, Playa" />
             </label>
           </section>
 
-          <section className="form-card">
-            <h2>Detalles del viaje</h2>
+          <section className={FORM_CARD}>
+            <h2 className="mb-5 font-display text-[1.2rem] font-bold">Detalles del viaje</h2>
 
-            <label>
+            <label className={LABEL}>
               🚕 Tipo de transporte *
-              <select
-                value={form.transport}
-                onChange={(e) => update('transport', e.target.value as Transport)}
-              >
+              <select className={`${INPUT} cursor-pointer`} value={form.transport} onChange={(e) => update('transport', e.target.value as Transport)}>
                 {TRANSPORTS.map((t) => (
                   <option key={t.value} value={t.value}>
                     {t.emoji} {t.label}
@@ -147,25 +140,15 @@ export default function TaxiPage() {
               </select>
             </label>
 
-            <div className="form-grid">
-              <label>
+            <div className="mt-[18px] grid grid-cols-2 gap-[17px] max-[600px]:grid-cols-1">
+              <label className={LABEL}>
                 👩🏻‍🦰 Cantidad de personas *
-                <input
-                  required
-                  type="number"
-                  min="1"
-                  max="20"
-                  value={form.people}
-                  onChange={(e) => update('people', e.target.value)}
-                />
+                <input className={INPUT} required type="number" min="1" max="20" value={form.people} onChange={(e) => update('people', e.target.value)} />
               </label>
 
-              <label>
+              <label className={LABEL}>
                 💳 Método de pago *
-                <select
-                  value={form.payment}
-                  onChange={(e) => update('payment', e.target.value as Payment)}
-                >
+                <select className={`${INPUT} cursor-pointer`} value={form.payment} onChange={(e) => update('payment', e.target.value as Payment)}>
                   {PAYMENTS.map((p) => (
                     <option key={p.value} value={p.value}>
                       {p.emoji} {p.label}
@@ -175,125 +158,92 @@ export default function TaxiPage() {
               </label>
             </div>
 
-            <div className="checkbox-group">
-              <label className="checkbox-label">
-                <input
-                  type="checkbox"
-                  checked={form.luggage}
-                  onChange={(e) => update('luggage', e.target.checked)}
-                />
-
-             
-             
+            <div className="mt-[18px] flex flex-wrap gap-4">
+              <label className="flex flex-row items-center gap-[9px] text-[.84rem] font-bold text-[#34445e]">
+                <input className="h-[17px] w-[17px] accent-brand" type="checkbox" checked={form.luggage} onChange={(e) => update('luggage', e.target.checked)} />
                 🧳 Viaja con equipaje
               </label>
 
-              <label className="checkbox-label">
-                <input
-                  type="checkbox"
-                  checked={form.pet}
-                  onChange={(e) => update('pet', e.target.checked)}
-                />
-
-             
-             
+              <label className="flex flex-row items-center gap-[9px] text-[.84rem] font-bold text-[#34445e]">
+                <input className="h-[17px] w-[17px] accent-brand" type="checkbox" checked={form.pet} onChange={(e) => update('pet', e.target.checked)} />
                 🐾 Viaja con mascota
               </label>
             </div>
 
-            <label className="textarea-label">
-             
+            <label className={`${LABEL} mt-[18px]`}>
               📝 Notas o indicaciones
-              <textarea
-                rows={3}
-                maxLength={400}
-                value={form.notes}
-                onChange={(e) => update('notes', e.target.value)}
-                placeholder="Ej. Llevo una maleta grande, salgo a las 8:00 AM…"
-              />
+              <textarea className={`${INPUT} resize-y`} rows={3} maxLength={400} value={form.notes} onChange={(e) => update('notes', e.target.value)} placeholder="Ej. Llevo una maleta grande, salgo a las 8:00 AM…" />
             </label>
           </section>
 
-          <section className="form-card">
-            <h2>Datos de contacto</h2>
-            <div className="form-grid">
-              <label>
+          <section className={FORM_CARD}>
+            <h2 className="mb-5 font-display text-[1.2rem] font-bold">Datos de contacto</h2>
+            <div className="grid grid-cols-2 gap-[17px] max-[600px]:grid-cols-1">
+              <label className={LABEL}>
                 Nombre *
-                <input
-                  required
-                  value={form.name}
-                  onChange={(e) => update('name', e.target.value)}
-                  autoComplete="given-name"
-                />
+                <input className={INPUT} required value={form.name} onChange={(e) => update('name', e.target.value)} autoComplete="given-name" />
               </label>
-              <label>
+              <label className={LABEL}>
                 Teléfono *
-                <input
-                  required
-                  type="tel"
-                  value={form.phone}
-                  onChange={(e) => update('phone', e.target.value)}
-                  placeholder="Ej. +53 5XXXXXXX"
-                  autoComplete="tel"
-                />
+                <input className={INPUT} required type="tel" value={form.phone} onChange={(e) => update('phone', e.target.value)} placeholder="Ej. +53 5XXXXXXX" autoComplete="tel" />
               </label>
             </div>
           </section>
 
           {error && (
-            <p className="form-error" role="alert">
+            <p className="rounded-[9px] border border-[#f7cdd2] bg-[#fff0f0] p-3 text-[.85rem] text-[#a21e32]" role="alert">
               {error}
             </p>
           )}
 
-          <p className="privacy-note">
+          <p className="m-0 text-[.78rem] leading-[1.6] text-muted">
             Al continuar se abrirá WhatsApp con los datos del viaje. Revisa el mensaje y pulsa
             Enviar para completar la solicitud.
           </p>
 
-          <button className="button button-primary full-button" type="submit">
+          <button className={`${BTN_PRIMARY} w-full`} type="submit">
             <MessageCircle size={19} /> Solicitar taxi por WhatsApp
           </button>
 
-          <Link className="back-link left" href="/">
+          <Link className="flex items-center justify-start gap-1.5 text-[.85rem] font-bold text-brand" href="/">
             <ArrowLeft size={15} /> Volver a la tienda
           </Link>
         </div>
 
-        <aside className="summary-card taxi-summary">
-          <h2>Resumen del viaje</h2>
+        <aside className="rounded-2xl border border-line bg-white p-[23px] shadow-[0_8px_25px_#183a6d06]">
+          <h2 className="mb-5 font-display text-[1.25rem] font-bold">Resumen del viaje</h2>
 
-          <div className="summary-product">
+          <div className="flex justify-between gap-3 py-2.5 text-[.82rem] text-muted">
             <span>📍 Origen</span>
-            <strong>{form.origin || '—'}</strong>
+            <strong className="whitespace-nowrap text-ink">{form.origin || '—'}</strong>
           </div>
-          <div className="summary-product">
+          <div className="flex justify-between gap-3 py-2.5 text-[.82rem] text-muted">
             <span>📍 Destino</span>
-            <strong>{form.destination || '—'}</strong>
+            <strong className="whitespace-nowrap text-ink">{form.destination || '—'}</strong>
           </div>
 
-          <div className="summary-row">
+          <div className="flex items-start justify-between gap-[15px] py-3 text-[.86rem] text-muted">
             <span>🚕 Transporte</span>
-            <strong>{TRANSPORTS.find((t) => t.value === form.transport)?.label}</strong>
+            <strong className="whitespace-nowrap text-ink">{TRANSPORTS.find((t) => t.value === form.transport)?.label}</strong>
           </div>
-          <div className="summary-row">
+          <div className="flex items-start justify-between gap-[15px] py-3 text-[.86rem] text-muted">
             <span>👩🏻‍🦰 Personas</span>
-            <strong>{form.people}</strong>
+            <strong className="whitespace-nowrap text-ink">{form.people}</strong>
           </div>
-          <div className="summary-row">
+          <div className="flex items-start justify-between gap-[15px] py-3 text-[.86rem] text-muted">
             <span>💳 Pago</span>
-            <strong>{PAYMENTS.find((p) => p.value === form.payment)?.label}</strong>
+            <strong className="whitespace-nowrap text-ink">{PAYMENTS.find((p) => p.value === form.payment)?.label}</strong>
           </div>
-          <div className="summary-row">
+          <div className="flex items-start justify-between gap-[15px] py-3 text-[.86rem] text-muted">
             <span>🧳 Equipaje</span>
-            <strong>{form.luggage ? 'Sí' : 'No'}</strong>
+            <strong className="whitespace-nowrap text-ink">{form.luggage ? 'Sí' : 'No'}</strong>
           </div>
-          <div className="summary-row">
+          <div className="flex items-start justify-between gap-[15px] py-3 text-[.86rem] text-muted">
             <span>🐾 Mascota</span>
-            <strong>{form.pet ? 'Sí' : 'No'}</strong>
+            <strong className="whitespace-nowrap text-ink">{form.pet ? 'Sí' : 'No'}</strong>
           </div>
 
-          <p className="muted small">
+          <p className="text-[.77rem] leading-[1.6] text-muted">
             El precio se confirma con la tienda por WhatsApp antes de completar el viaje.
           </p>
         </aside>
