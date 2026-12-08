@@ -16,6 +16,30 @@ const BLANK_PRODUCT = {
   image_url: '',
 };
 
+async function convertImageToWebp(source: Blob): Promise<Blob> {
+  const bitmap = await createImageBitmap(source);
+  const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  const context = canvas.getContext('2d');
+  if (!context) {
+    bitmap.close();
+    throw new Error('No se pudo preparar la imagen.');
+  }
+  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  const webp = await new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob(
+      (result) => result ? resolve(result) : reject(new Error('El navegador no pudo convertir la imagen a WebP.')),
+      'image/webp',
+      0.82
+    );
+  });
+  if (webp.type !== 'image/webp') throw new Error('Este navegador no pudo generar imágenes WebP.');
+  return webp;
+}
+
 export default function AdminPage() {
   const [session, setSession] = useState<any>(null);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -39,6 +63,8 @@ export default function AdminPage() {
 const [editingCategoryName, setEditingCategoryName] = useState('');
   const [draft, setDraft] = useState(BLANK_PRODUCT);
   const [editId, setEditId] = useState<string | null>(null);
+  const [imageConversionRunning, setImageConversionRunning] = useState(false);
+  const [imageConversionProgress, setImageConversionProgress] = useState('');
 
   const normalizeSearchText = (value: string) =>
     value
@@ -201,27 +227,82 @@ supabase!.from('categories').select('*').order('position').order('name'),
 
   async function uploadImage(file: File) {
     if (!supabase || !isAdmin) return;
-
     if (file.size > 5 * 1024 * 1024) {
-      setMessage('La imagen debe pesar menos de 5 MB.');
+      setMessage('La imagen original debe pesar menos de 5 MB.');
       return;
     }
+    try {
+      const webp = await convertImageToWebp(file);
+      const path = `${crypto.randomUUID()}.webp`;
+      const { error } = await supabase.storage.from('product-images').upload(path, webp, {
+        upsert: false, contentType: 'image/webp', cacheControl: '31536000',
+      });
+      if (error) {
+        setMessage(`No se pudo subir la imagen: ${error.message}`);
+        return;
+      }
+      const { data } = supabase.storage.from('product-images').getPublicUrl(path);
+      setDraft((d) => ({ ...d, image_url: data.publicUrl }));
+      setMessage('Foto convertida y subida en WebP. Guarda el producto para aplicar el cambio.');
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'No se pudo convertir la imagen a WebP.');
+    }
+  }
 
-    const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg';
-    const path = `${crypto.randomUUID()}.${ext}`;
-
-    const { error } = await supabase.storage
-      .from('product-images')
-      .upload(path, file, { upsert: false, contentType: file.type });
-
-    if (error) {
-      setMessage(`No se pudo subir la imagen: ${error.message}`);
+  async function convertExistingProductImages() {
+    if (!supabase || !isAdmin || imageConversionRunning) return;
+    const uniqueUrls = Array.from(new Set(
+      products
+        .map((product) => product.image_url)
+        .filter((url): url is string => Boolean(url) && !/\.webp(?:$|[?#])/i.test(url!))
+    ));
+    if (uniqueUrls.length === 0) {
+      setMessage('Todas las fotos del catálogo ya están en formato WebP.');
       return;
     }
+    if (!confirm(`Se convertirán ${uniqueUrls.length} fotos del catálogo a WebP. Las imágenes originales se conservarán como respaldo. ¿Continuar?`)) return;
 
-    const { data } = supabase.storage.from('product-images').getPublicUrl(path);
-    setDraft((d) => ({ ...d, image_url: data.publicUrl }));
-    setMessage('Foto subida. Guarda el producto para aplicar el cambio.');
+    setImageConversionRunning(true);
+    let converted = 0;
+    let failed = 0;
+    try {
+      for (let index = 0; index < uniqueUrls.length; index += 1) {
+        const oldUrl = uniqueUrls[index];
+        setImageConversionProgress(`Convirtiendo foto ${index + 1} de ${uniqueUrls.length}…`);
+        let uploadedPath: string | null = null;
+        try {
+          const response = await fetch(oldUrl, { mode: 'cors', cache: 'no-store' });
+          if (!response.ok) throw new Error(`No se pudo descargar la foto (HTTP ${response.status}).`);
+          const webp = await convertImageToWebp(await response.blob());
+          uploadedPath = `${crypto.randomUUID()}.webp`;
+          const { error: uploadError } = await supabase.storage.from('product-images').upload(uploadedPath, webp, {
+            upsert: false, contentType: 'image/webp', cacheControl: '31536000',
+          });
+          if (uploadError) throw new Error(uploadError.message);
+          const { data: publicData } = supabase.storage.from('product-images').getPublicUrl(uploadedPath);
+          const { data: updatedRows, error: updateError } = await supabase
+            .from('products')
+            .update({ image_url: publicData.publicUrl })
+            .eq('image_url', oldUrl)
+            .select('id');
+          if (updateError) throw new Error(updateError.message);
+          if (!updatedRows || updatedRows.length === 0) throw new Error('No se encontró ningún producto que use esta foto.');
+          setProducts((current) => current.map((product) =>
+            product.image_url === oldUrl ? { ...product, image_url: publicData.publicUrl } : product
+          ));
+          converted += 1;
+        } catch (error) {
+          if (uploadedPath) await supabase.storage.from('product-images').remove([uploadedPath]);
+          failed += 1;
+          console.error('Error convirtiendo imagen a WebP:', oldUrl, error);
+        }
+      }
+      await refreshProducts();
+      setMessage(`Conversión terminada: ${converted} fotos pasaron a WebP.${failed ? ` ${failed} no se pudieron convertir; sus imágenes originales siguen activas.` : ' Los originales se conservaron como respaldo.'}`);
+    } finally {
+      setImageConversionRunning(false);
+      setImageConversionProgress('');
+    }
   }
 
   async function deleteProduct(id: string) {
@@ -602,7 +683,7 @@ async function moveCategory(id: string, direction: 'up' | 'down') {
                   if (f) uploadImage(f);
                 }}
               />
-              <small>JPG, PNG, WebP o AVIF · máximo 5 MB</small>
+              <small>JPG, PNG, WebP o AVIF · máximo 5 MB. Se guardará optimizada en WebP.</small>
             </label>
 
             {draft.image_url && (
@@ -639,6 +720,18 @@ async function moveCategory(id: string, direction: 'up' | 'down') {
           </form>
 
           <div className="admin-product-list">
+            <div style={{ marginBottom: '1rem' }}>
+              <button
+                type="button"
+                className="button button-outline"
+                onClick={convertExistingProductImages}
+                disabled={imageConversionRunning || products.every((product) => !product.image_url || /\.webp(?:$|[?#])/i.test(product.image_url))}
+              >
+                {imageConversionRunning ? 'Convirtiendo fotos…' : 'Convertir fotos del catálogo a WebP'}
+              </button>
+              {imageConversionProgress && <p className="muted small" role="status">{imageConversionProgress}</p>}
+              <p className="muted small">Optimiza las fotos existentes. Los archivos originales se conservan como respaldo.</p>
+            </div>
             <h2>Catálogo ({filteredProducts.length}{productSearch.trim() ? ` de ${products.length}` : ''})</h2>
             <div style={{ position: 'relative', marginBottom: '1rem' }}>
               <Search
