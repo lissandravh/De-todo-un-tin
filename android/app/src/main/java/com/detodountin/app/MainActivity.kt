@@ -37,6 +37,7 @@ class MainActivity : Activity() {
 
     companion object {
         private const val HOME_URL = "https://de-todo-un-tin.vercel.app/"
+        private const val CATALOG_URL = "https://de-todo-un-tin.vercel.app/catalogo"
         private const val TAXI_URL = "https://de-todo-un-tin.vercel.app/taxi"
         private const val STORE_HOST = "de-todo-un-tin.vercel.app"
         private const val FILE_CHOOSER_REQUEST = 4102
@@ -231,9 +232,8 @@ class MainActivity : Activity() {
         showNavigation(false, "")
         errorPanel.visibility = View.GONE
         webView.visibility = View.VISIBLE
-        val current = webView.url.orEmpty()
-        if (!current.startsWith(HOME_URL) || current.contains("/taxi") ||
-            current.contains("/producto/") || current.contains("/carrito")) {
+        val current = Uri.parse(webView.url.orEmpty())
+        if (current.host != STORE_HOST || current.path.orEmpty() != "/" ) {
             webView.loadUrl(HOME_URL)
         } else {
             applyMobileScreen()
@@ -245,8 +245,9 @@ class MainActivity : Activity() {
         showNavigation(true, "Catálogo")
         errorPanel.visibility = View.GONE
         webView.visibility = View.VISIBLE
-        if (!webView.url.orEmpty().startsWith(HOME_URL)) {
-            webView.loadUrl(HOME_URL)
+        val current = Uri.parse(webView.url.orEmpty())
+        if (current.host != STORE_HOST || current.path.orEmpty().trimEnd('/') != "/catalogo") {
+            webView.loadUrl(CATALOG_URL)
         } else {
             applyMobileScreen()
         }
@@ -276,9 +277,6 @@ class MainActivity : Activity() {
             """.trimIndent()
             Screen.CATALOG -> """
                 (function() {
-                  var s=document.getElementById('dtt-android-screen-style');
-                  if(!s){s=document.createElement('style');s.id='dtt-android-screen-style';document.head.appendChild(s);}
-                  s.textContent='@media(max-width:767px){.hero{display:none!important;}#catalogo{display:block!important;margin-top:12px!important;}}';
                   window.scrollTo(0,0);
                 })();
             """.trimIndent()
@@ -304,6 +302,13 @@ class MainActivity : Activity() {
                 }
                 try {
                   var target = new URL(href, window.location.href);
+                  if (target.origin === window.location.origin &&
+                      target.pathname.replace(/\/$/, '') === '/catalogo' &&
+                      window.location.pathname.replace(/\/$/, '') !== '/catalogo') {
+                    event.preventDefault();
+                    if (window.AndroidNavigation) window.AndroidNavigation.openCatalog();
+                    return;
+                  }
                   if (target.origin === window.location.origin && target.pathname.replace(/\/$/, '') === '/taxi') {
                     event.preventDefault();
                     if (window.AndroidNavigation) window.AndroidNavigation.openTaxi();
@@ -342,6 +347,19 @@ class MainActivity : Activity() {
         override fun onPageFinished(view: WebView, url: String?) {
             super.onPageFinished(view, url)
             splashPanel.visibility = View.GONE
+            val path = Uri.parse(url.orEmpty()).path.orEmpty()
+            if (path.trimEnd('/') == "/catalogo") {
+                currentScreen = Screen.CATALOG
+                showNavigation(true, "Catálogo")
+            } else if (path.trimEnd('/') == "/taxi") {
+                currentScreen = Screen.TAXI
+                showNavigation(true, "Solicitar taxi")
+            } else if (path == "/") {
+                if (currentScreen != Screen.CATALOG && currentScreen != Screen.TAXI) {
+                    currentScreen = Screen.HOME
+                    showNavigation(false, "")
+                }
+            }
             applyMobileScreen()
         }
 
@@ -353,6 +371,10 @@ class MainActivity : Activity() {
             if (scheme == "http" || scheme == "https") {
                 if (host == STORE_HOST || host.endsWith(".vercel.app")) {
                     val path = uri.path.orEmpty()
+                    if (path.trimEnd('/') == "/catalogo") {
+                        navigateCatalog()
+                        return true
+                    }
                     if (path == "/taxi") {
                         navigateTaxi()
                         return true
