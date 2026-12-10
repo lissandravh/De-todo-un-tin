@@ -37,7 +37,7 @@ export default function Header() {
 
         {/* Nav escritorio */}
         <nav className="hidden items-center gap-[30px] text-[.9rem] font-semibold md:flex max-[600px]:gap-2.5">
-          <Link className="text-[#43516a] hover:text-brand max-[600px]:hidden" href="/#catalogo">Catálogo</Link>
+          <Link className="text-[#43516a] hover:text-brand max-[600px]:hidden" href="/catalogo">Catálogo</Link>
           <Link className="text-[#43516a] hover:text-brand max-[600px]:hidden" href="/transportes">Transportes</Link>
           <Link className="text-[#43516a] hover:text-brand max-[600px]:hidden" href="/informacion">Pagos y entregas</Link>
           <Link className="flex items-center gap-2 rounded-xl bg-sky px-[13px] py-2.5 text-brand max-[600px]:px-2.5 max-[600px]:py-[9px] max-[600px]:text-[.8rem]" href="/carrito">
@@ -64,7 +64,7 @@ export default function Header() {
                 role="menu"
                 className="absolute right-0 top-[calc(100%_+_8px)] z-50 min-w-[230px] rounded-[14px] border border-[#eceef1] bg-white p-2 shadow-[0_12px_32px_rgba(0,0,0,0.12),0_2px_8px_rgba(0,0,0,0.06)]"
               >
-                <MenuLink href="/#catalogo" onClick={() => setOpen(false)}>Catálogo</MenuLink>
+                <MenuLink href="/catalogo" onClick={() => setOpen(false)}>Catálogo</MenuLink>
                 <MenuLink href="/transportes" onClick={() => setOpen(false)}>Transportes</MenuLink>
                 <MenuLink href="/informacion" onClick={() => setOpen(false)}>Pagos y entregas</MenuLink>
 

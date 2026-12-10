@@ -97,7 +97,7 @@ export default function HomePage() {
           </p>
 
           <div className="mb-[22px] flex flex-wrap gap-3 max-[600px]:flex-col max-[600px]:items-stretch">
-            <a className={`${BTN_LIGHT} max-[600px]:w-full`} href="#catalogo">
+            <a className={`${BTN_LIGHT} max-[600px]:w-full`} href="/catalogo">
               Explorar catálogo <ShoppingBag size={17} />
             </a>
             <a className={`${BTN} border border-white/45 bg-white/[0.12] text-white hover:bg-white/[0.22] max-[600px]:w-full`} href="/taxi">
