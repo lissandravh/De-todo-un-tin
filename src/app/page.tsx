@@ -216,7 +216,7 @@ export default function HomePage() {
               >
                 <div className="relative grid aspect-[4/3] place-items-center overflow-hidden bg-[#f8fafc]">
                   {p.image_url ? (
-                    <img src={p.image_url} alt={p.name} className="h-full w-full object-contain" />
+                    <img src={p.image_url} alt={p.name} loading="lazy" decoding="async" className="h-full w-full object-contain" />
                   ) : (
                     <div className="flex flex-col items-center gap-[9px] text-[#8ba2c7]">
                       <ImageIcon size={35} />
