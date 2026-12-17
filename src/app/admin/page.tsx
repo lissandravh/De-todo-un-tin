@@ -235,17 +235,23 @@ export default function AdminPage() {
     }
     try {
       const webp = await convertImageToWebp(file);
-      const path = `${crypto.randomUUID()}.webp`;
-      const { error } = await supabase.storage.from('product-images').upload(path, webp, {
-        upsert: false, contentType: 'image/webp', cacheControl: '31536000',
-      });
-      if (error) {
-        setMessage(`No se pudo subir la imagen: ${error.message}`);
-        return;
+      const { data: authData, error: authError } = await supabase.auth.getSession();
+      if (authError || !authData.session?.access_token) {
+        throw new Error('Tu sesión expiró. Vuelve a iniciar sesión e inténtalo de nuevo.');
       }
-      const { data } = supabase.storage.from('product-images').getPublicUrl(path);
-      setDraft((d) => ({ ...d, image_url: data.publicUrl }));
-      setMessage('Foto convertida y subida en WebP. Guarda el producto para aplicar el cambio.');
+      const formData = new FormData();
+      formData.append('file', webp, `${crypto.randomUUID()}.webp`);
+      const response = await fetch('/api/cloudinary/upload', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${authData.session.access_token}` },
+        body: formData,
+      });
+      const result = await response.json();
+      if (!response.ok || !result.secure_url) {
+        throw new Error(result.error || 'No se pudo subir la imagen a Cloudinary.');
+      }
+      setDraft((d) => ({ ...d, image_url: result.secure_url }));
+      setMessage('Foto convertida a WebP y subida a Cloudinary. Guarda el producto para aplicar el cambio.');
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'No se pudo convertir la imagen a WebP.');
     }
