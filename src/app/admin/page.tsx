@@ -358,30 +358,34 @@ export default function AdminPage() {
       for (let index = 0; index < uniqueUrls.length; index += 1) {
         const oldUrl = uniqueUrls[index];
         setImageConversionProgress(`Convirtiendo foto ${index + 1} de ${uniqueUrls.length}…`);
-        let uploadedPath: string | null = null;
         try {
           const response = await fetch(oldUrl, { mode: 'cors', cache: 'no-store' });
           if (!response.ok) throw new Error(`No se pudo descargar la foto (HTTP ${response.status}).`);
           const webp = await convertImageToWebp(await response.blob());
-          uploadedPath = `${crypto.randomUUID()}.webp`;
-          const { error: uploadError } = await supabase.storage.from('product-images').upload(uploadedPath, webp, {
-            upsert: false, contentType: 'image/webp', cacheControl: '31536000',
+          const { data: authData, error: authError } = await supabase.auth.getSession();
+          const token = authData.session?.access_token;
+          if (authError || !token) throw new Error('Tu sesión expiró. Vuelve a iniciar sesión.');
+          const formData = new FormData();
+          formData.append('file', webp, `${crypto.randomUUID()}.webp`);
+          const response = await fetch('/api/cloudinary/upload', {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${token}` },
+            body: formData,
           });
-          if (uploadError) throw new Error(uploadError.message);
-          const { data: publicData } = supabase.storage.from('product-images').getPublicUrl(uploadedPath);
+          const result = await response.json();
+          if (!response.ok || !result.secure_url) throw new Error(result.error || 'No se pudo subir la foto a Cloudinary.');
           const { data: updatedRows, error: updateError } = await supabase
             .from('products')
-            .update({ image_url: publicData.publicUrl })
+            .update({ image_url: result.secure_url })
             .eq('image_url', oldUrl)
             .select('id');
           if (updateError) throw new Error(updateError.message);
           if (!updatedRows || updatedRows.length === 0) throw new Error('No se encontró ningún producto que use esta foto.');
           setProducts((current) => current.map((product) =>
-            product.image_url === oldUrl ? { ...product, image_url: publicData.publicUrl } : product
+            product.image_url === oldUrl ? { ...product, image_url: result.secure_url } : product
           ));
           converted += 1;
         } catch (error) {
-          if (uploadedPath) await supabase.storage.from('product-images').remove([uploadedPath]);
           failed += 1;
           console.error('Error convirtiendo imagen a WebP:', oldUrl, error);
         }
