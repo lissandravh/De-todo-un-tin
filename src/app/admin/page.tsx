@@ -359,9 +359,9 @@ export default function AdminPage() {
         const oldUrl = uniqueUrls[index];
         setImageConversionProgress(`Convirtiendo foto ${index + 1} de ${uniqueUrls.length}…`);
         try {
-          const response = await fetch(oldUrl, { mode: 'cors', cache: 'no-store' });
-          if (!response.ok) throw new Error(`No se pudo descargar la foto (HTTP ${response.status}).`);
-          const webp = await convertImageToWebp(await response.blob());
+          const downloadResponse = await fetch(oldUrl, { mode: 'cors', cache: 'no-store' });
+          if (!downloadResponse.ok) throw new Error(`No se pudo descargar la foto (HTTP ${downloadResponse.status}).`);
+          const webp = await convertImageToWebp(await downloadResponse.blob());
           const { data: authData, error: authError } = await supabase.auth.getSession();
           const token = authData.session?.access_token;
           if (authError || !token) throw new Error('Tu sesión expiró. Vuelve a iniciar sesión.');
