@@ -79,6 +79,8 @@ export default function AdminPage() {
   const [editId, setEditId] = useState<string | null>(null);
   const [imageConversionRunning, setImageConversionRunning] = useState(false);
   const [imageConversionProgress, setImageConversionProgress] = useState('');
+  const [imageMigrationRunning, setImageMigrationRunning] = useState(false);
+  const [imageMigrationProgress, setImageMigrationProgress] = useState('');
 
   const normalizeSearchText = (value: string) =>
     value
@@ -254,6 +256,85 @@ export default function AdminPage() {
       setMessage('Foto convertida a WebP y subida a Cloudinary. Guarda el producto para aplicar el cambio.');
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'No se pudo convertir la imagen a WebP.');
+    }
+  }
+
+  async function migrateExistingImagesToCloudinary() {
+    if (!supabase || !isAdmin || imageMigrationRunning) return;
+    if (!confirm('Se copiarán todas las imágenes del bucket product-images a Cloudinary. Las imágenes originales de Supabase se conservarán. Las URL de los productos se actualizarán solo después de verificar cada subida. ¿Continuar?')) return;
+
+    setImageMigrationRunning(true);
+    let uploaded = 0;
+    let updatedProducts = 0;
+    let failed = 0;
+
+    try {
+      const { data: authData, error: authError } = await supabase.auth.getSession();
+      const token = authData.session?.access_token;
+      if (authError || !token) throw new Error('Tu sesión expiró. Vuelve a iniciar sesión.');
+
+      const allFiles: Array<{ path: string; name: string }> = [];
+      async function collectFiles(prefix: string) {
+        const { data, error } = await supabase!.storage.from('product-images').list(prefix, {
+          limit: 1000,
+          sortBy: { column: 'name', order: 'asc' },
+        });
+        if (error) throw new Error(`No se pudo listar el almacenamiento de Supabase: ${error.message}`);
+        for (const item of data || []) {
+          const path = prefix ? `${prefix}/${item.name}` : item.name;
+          if (item.id === null) {
+            await collectFiles(path);
+          } else {
+            allFiles.push({ path, name: item.name });
+          }
+        }
+      }
+
+      await collectFiles('');
+      if (allFiles.length === 0) {
+        setMessage('No se encontraron imágenes en el bucket product-images.');
+        return;
+      }
+
+      for (let index = 0; index < allFiles.length; index += 1) {
+        const item = allFiles[index];
+        setImageMigrationProgress(`Copiando imagen ${index + 1} de ${allFiles.length}: ${item.name}`);
+        try {
+          const { data: file, error: downloadError } = await supabase.storage.from('product-images').download(item.path);
+          if (downloadError || !file) throw new Error(downloadError?.message || 'No se pudo descargar el archivo original.');
+
+          const formData = new FormData();
+          formData.append('file', file, item.name);
+          const response = await fetch('/api/cloudinary/upload', {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${token}` },
+            body: formData,
+          });
+          const result = await response.json();
+          if (!response.ok || !result.secure_url) throw new Error(result.error || 'Cloudinary rechazó la imagen.');
+          uploaded += 1;
+
+          const { data: publicData } = supabase.storage.from('product-images').getPublicUrl(item.path);
+          const { data: rows, error: updateError } = await supabase
+            .from('products')
+            .update({ image_url: result.secure_url })
+            .eq('image_url', publicData.publicUrl)
+            .select('id');
+          if (updateError) throw new Error(`La imagen se copió, pero no se pudo actualizar el producto: ${updateError.message}`);
+          updatedProducts += rows?.length || 0;
+        } catch (error) {
+          failed += 1;
+          console.error('Error migrando imagen a Cloudinary:', item.path, error);
+        }
+      }
+
+      await refreshProducts();
+      setMessage(`Migración finalizada: ${uploaded} de ${allFiles.length} imágenes copiadas a Cloudinary; ${updatedProducts} referencias de productos actualizadas; ${failed} archivos con errores. Los originales de Supabase siguen intactos.`);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'No se pudo completar la migración de imágenes.');
+    } finally {
+      setImageMigrationRunning(false);
+      setImageMigrationProgress('');
     }
   }
 
@@ -674,6 +755,18 @@ async function moveCategory(id: string, direction: 'up' | 'down') {
               </button>
               {imageConversionProgress && <p className={MUTED_SMALL} role="status">{imageConversionProgress}</p>}
               <p className={MUTED_SMALL}>Optimiza las fotos existentes. Los archivos originales se conservan como respaldo.</p>
+              <div className="mt-4 border-t border-line pt-4">
+                <button
+                  type="button"
+                  className={BTN_PRIMARY}
+                  onClick={migrateExistingImagesToCloudinary}
+                  disabled={imageMigrationRunning || imageConversionRunning}
+                >
+                  {imageMigrationRunning ? 'Migrando imágenes…' : 'Migrar imágenes de Supabase a Cloudinary'}
+                </button>
+                {imageMigrationProgress && <p className={MUTED_SMALL} role="status">{imageMigrationProgress}</p>}
+                <p className={MUTED_SMALL}>Copia todos los archivos del bucket product-images y actualiza las URL de los productos. No elimina los originales de Supabase.</p>
+              </div>
             </div>
             <h2 className="font-display text-[1.2rem] font-bold">Catálogo ({filteredProducts.length}{productSearch.trim() ? ` de ${products.length}` : ''})</h2>
             <div className="relative mb-4">
