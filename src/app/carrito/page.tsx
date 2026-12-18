@@ -32,7 +32,7 @@ export default function CartPage() {
               <article className="flex items-center gap-4 border-b border-line py-5 last:border-b-0 max-[600px]:gap-2.5" key={product.id}>
                 <div className="grid h-[86px] w-[86px] flex-[0_0_86px] place-items-center overflow-hidden rounded-xl bg-[#edf4ff] text-[#88a1ca] max-[600px]:h-[62px] max-[600px]:w-[62px] max-[600px]:flex-[0_0_62px]">
                   {product.image_url ? (
-                    <img className="h-full w-full object-cover" src={product.image_url} alt={product.name} />
+                    <img className="h-full w-full object-cover" src={product.image_url} alt={product.name} loading="lazy" decoding="async" />
                   ) : (
                     <ShoppingBag size={25} />
                   )}
