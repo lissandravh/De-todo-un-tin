@@ -604,7 +604,9 @@ async function moveCategory(id: string, direction: 'up' | 'down') {
             </div>
           </form>
 
-          <div className="rounded-2xl border border-line bg-white p-5 max-[850px]:order-2">
+        </div>
+      )}
+
       {/* -------------------- TAB CATEGORÍAS -------------------- */}
       {tab === 'categories' && (
         <div className={`${FORM_CARD} max-w-[720px]`}>
