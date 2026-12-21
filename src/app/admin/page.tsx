@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { supabase, supabaseConfigured } from '@/lib/supabase';
 import type { Category, Product, StoreSettings } from '@/lib/types';
+import { normalizeSearchText } from '@/lib/search';
 import { DEFAULT_SETTINGS } from '@/lib/types';
 import { LogIn, LogOut, Plus, Save, Trash2, Package, Settings, Tags, Search, Pencil, ArrowUp, ArrowDown } from 'lucide-react';
 
@@ -81,13 +82,6 @@ export default function AdminPage() {
   const [imageConversionProgress, setImageConversionProgress] = useState('');
   const [imageMigrationRunning, setImageMigrationRunning] = useState(false);
   const [imageMigrationProgress, setImageMigrationProgress] = useState('');
-
-  const normalizeSearchText = (value: string) =>
-    value
-      .normalize('NFD')
-      .replace(/\p{M}/gu, '')
-      .toLocaleLowerCase('es')
-      .trim();
 
   const normalizedProductSearch = normalizeSearchText(productSearch);
   const filteredProducts = products.filter((product) => {
