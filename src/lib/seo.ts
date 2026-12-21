@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://de-todo-un-tin.vercel.app').replace(/\/$/, '');
 export const SITE_NAME = 'De todo un Tin';
 export const SITE_DESCRIPTION =
   'Compra productos para tu hogar en La Habana y solicita tu taxi. Explora el catálogo de De todo un Tin y coordina todo por WhatsApp de forma rápida y sencilla.';

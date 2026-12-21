@@ -6,6 +6,7 @@ import { supabase, supabaseConfigured } from '@/lib/supabase';
 import { DEMO_CATEGORIES, DEMO_PRODUCTS, type Category, type Product } from '@/lib/types';
 import { useStore } from '@/components/StoreProvider';
 import { useRouter } from 'next/navigation';
+import { normalizeSearchText } from '@/lib/search';
 
 const BTN = 'inline-flex items-center justify-center gap-[9px] rounded-[11px] px-[17px] py-[13px] text-[.9rem] font-bold transition-[transform,background] duration-150 hover:-translate-y-px';
 const BTN_LIGHT = `${BTN} bg-white text-brand-dark`;
@@ -59,7 +60,7 @@ export default function HomePage() {
     () =>
       products.filter(
         (p) =>
-          p.name.toLowerCase().includes(search.toLowerCase()) &&
+          normalizeSearchText(p.name).includes(normalizeSearchText(search)) &&
           (category === 'all' || p.category_id === category) &&
           (!min || p.price >= Number(min)) &&
           (!max || p.price <= Number(max))
