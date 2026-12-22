@@ -59,9 +59,6 @@ export default function OrderPage() {
     }
   }, []);
 
-  const fee = form.delivery === 'delivery' ? Number(settings.delivery_fee || 0) : 0;
-  const total = subtotal + fee;
-
   function update<K extends keyof FormData>(key: K, value: FormData[K]) {
     setForm((old) => ({ ...old, [key]: value }));
   }
@@ -98,9 +95,9 @@ export default function OrderPage() {
       `*Subtotal:* $${subtotal.toFixed(2)} USD`,
       `*Entrega:* ${form.delivery === 'delivery' ? 'Domicilio' : 'Recogida en tienda'}`,
       ...(form.delivery === 'delivery'
-        ? [`*Tarifa de domicilio:* $${fee.toFixed(2)} USD`]
+        ? ['*Mensajería:* Pendiente de cotización por WhatsApp. El costo se confirmará después de revisar la dirección y el pedido.']
         : []),
-      `*TOTAL ESTIMADO:* $${total.toFixed(2)} USD`,
+      `*Subtotal de productos:* ${subtotal.toFixed(2)} USD`,
       '',
       '*DATOS DEL CLIENTE*',
       `Nombre: ${form.name}`,
@@ -248,17 +245,17 @@ export default function OrderPage() {
               <strong className="whitespace-nowrap text-ink">${subtotal.toFixed(2)} USD</strong>
             </div>
             <div className="flex items-start justify-between gap-[15px] py-3 text-[.86rem] text-muted">
-              <span>{form.delivery === 'delivery' ? 'Domicilio' : 'Recogida'}</span>
-              <strong className="whitespace-nowrap text-ink">
-                {form.delivery === 'delivery' ? `$${fee.toFixed(2)} USD` : 'Gratis'}
+              <span>Mensajería</span>
+              <strong className="text-right text-ink">
+                {form.delivery === 'delivery' ? 'Pendiente de cotización por WhatsApp' : 'No aplica (recogida en tienda)'}
               </strong>
             </div>
             {form.delivery === 'delivery' && settings.delivery_description && (
               <p className="text-[.77rem] leading-[1.6] text-muted">{settings.delivery_description}</p>
             )}
             <div className="mt-2 flex items-center justify-between gap-[15px] border-t border-line py-[18px] font-bold text-ink">
-              <span>Total estimado</span>
-              <strong className="whitespace-nowrap font-display text-[1.45rem] font-extrabold text-brand-dark">${total.toFixed(2)} USD</strong>
+              <span>Subtotal de productos</span>
+              <strong className="whitespace-nowrap font-display text-[1.45rem] font-extrabold text-brand-dark">${subtotal.toFixed(2)} USD</strong>
             </div>
             <p className="text-[.77rem] leading-[1.6] text-muted">
               El total se confirma con la tienda antes de completar la compra.
