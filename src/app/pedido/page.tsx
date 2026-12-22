@@ -59,9 +59,6 @@ export default function OrderPage() {
     }
   }, []);
 
-  const fee = form.delivery === 'delivery' ? Number(settings.delivery_fee || 0) : 0;
-  const total = subtotal + fee;
-
   function update<K extends keyof FormData>(key: K, value: FormData[K]) {
     setForm((old) => ({ ...old, [key]: value }));
   }
@@ -92,34 +89,33 @@ export default function OrderPage() {
     const message = [
       '🛍️ *PEDIDO — DE TODO UN TIN*',
       '',
-      '*Productos:*',
+      '🛒 *PRODUCTOS:*',
       ...lines,
       '',
-      `*Subtotal:* $${subtotal.toFixed(2)} USD`,
-      `*Entrega:* ${form.delivery === 'delivery' ? 'Domicilio' : 'Recogida en tienda'}`,
+      `🚚 *Entrega:* ${form.delivery === 'delivery' ? 'Domicilio' : 'Recogida en tienda'}`,
       ...(form.delivery === 'delivery'
-        ? [`*Tarifa de domicilio:* $${fee.toFixed(2)} USD`]
+        ? ['📦 *Mensajería:* Pendiente de cotización por WhatsApp. El costo se confirmará después de revisar la dirección y el pedido.']
         : []),
-      `*TOTAL ESTIMADO:* $${total.toFixed(2)} USD`,
+      `💵 *Subtotal de productos:* ${subtotal.toFixed(2)} USD`,
       '',
-      '*DATOS DEL CLIENTE*',
-      `Nombre: ${form.name}`,
-      `Apellidos: ${form.surname}`,
-      `Teléfono: ${form.phone}`,
-      `Teléfono alternativo: ${form.alternatePhone || 'No indicado'}`,
+      '👤 *DATOS DEL CLIENTE*',
+      `🙋 *Nombre:* ${form.name}`,
+      `🪪 *Apellidos:* ${form.surname}`,
+      `📞 *Teléfono principal:* ${form.phone}`,
+      `📱 *Teléfono alternativo:* ${form.alternatePhone || 'No indicado'}`,
       ...(form.delivery === 'delivery'
         ? [
-            `Dirección: ${form.address}`,
-            `Número de casa: ${form.houseNumber}`,
-            `Municipio: ${form.municipality}`,
-            `Provincia: ${form.province}`,
+            `📍 *Dirección:* ${form.address}`,
+            `🏠 *Número de casa:* ${form.houseNumber}`,
+            `🗺️ *Municipio:* ${form.municipality}`,
+            `🌎 *Provincia:* ${form.province}`,
           ]
         : []),
       ...(form.description.trim()
-        ? [`Descripción / indicaciones: ${form.description.trim()}`]
+        ? [`📝 *Descripción / indicaciones:* ${form.description.trim()}`]
         : []),
       '',
-      `Recogida: ${settings.pickup_address}`,
+      `🏬 *Recogida:* ${settings.pickup_address}`,
       'Por favor, confirmar disponibilidad y coordinación del pedido.',
     ].join('\n');
 
@@ -151,19 +147,19 @@ export default function OrderPage() {
               <h2 className="mb-5 font-display text-[1.2rem] font-bold">Datos personales</h2>
               <div className="grid grid-cols-2 gap-[17px] max-[600px]:grid-cols-1">
                 <label className={LABEL}>
-                  Nombre *
+                  🙋 Nombre *
                   <input className={INPUT} required maxLength={80} value={form.name} onChange={(e) => update('name', e.target.value)} autoComplete="given-name" />
                 </label>
                 <label className={LABEL}>
-                  Apellidos *
+                  🪪 Apellidos *
                   <input className={INPUT} required maxLength={100} value={form.surname} onChange={(e) => update('surname', e.target.value)} autoComplete="family-name" />
                 </label>
                 <label className={LABEL}>
-                  Teléfono principal *
+                  📞 Teléfono principal *
                   <input className={INPUT} required type="tel" maxLength={25} value={form.phone} onChange={(e) => update('phone', e.target.value)} placeholder="Ej. +53 5XXXXXXX" autoComplete="tel" />
                 </label>
                 <label className={LABEL}>
-                  Teléfono alternativo
+                  📱 Teléfono alternativo
                   <input className={INPUT} type="tel" maxLength={25} value={form.alternatePhone} onChange={(e) => update('alternatePhone', e.target.value)} placeholder="Opcional" />
                 </label>
               </div>
@@ -192,19 +188,19 @@ export default function OrderPage() {
               {form.delivery === 'delivery' && (
                 <div className="mb-[18px] grid grid-cols-2 gap-[17px] max-[600px]:grid-cols-1">
                   <label className={`${LABEL} col-span-2 max-[600px]:col-auto`}>
-                    Dirección exacta *
+                    📍 Dirección exacta *
                     <input className={INPUT} required value={form.address} onChange={(e) => update('address', e.target.value)} autoComplete="street-address" placeholder="Calle, entre calles, reparto…" />
                   </label>
                   <label className={LABEL}>
-                    Número de casa *
+                    🏠 Número de casa *
                     <input className={INPUT} required value={form.houseNumber} onChange={(e) => update('houseNumber', e.target.value)} placeholder="Número o apto." />
                   </label>
                   <label className={LABEL}>
-                    Municipio *
+                    🗺️ Municipio *
                     <input className={INPUT} required value={form.municipality} onChange={(e) => update('municipality', e.target.value)} placeholder="Municipio de La Habana" />
                   </label>
                   <label className={LABEL}>
-                    Provincia *
+                    🌎 Provincia *
                     <select className={`${INPUT} cursor-pointer`} required value={form.province} onChange={(e) => update('province', e.target.value)}>
                       <option>La Habana</option>
                     </select>
@@ -244,21 +240,21 @@ export default function OrderPage() {
               </div>
             ))}
             <div className="flex items-start justify-between gap-[15px] py-3 text-[.86rem] text-muted">
-              <span>Subtotal</span>
+              <span>💵 Subtotal</span>
               <strong className="whitespace-nowrap text-ink">${subtotal.toFixed(2)} USD</strong>
             </div>
             <div className="flex items-start justify-between gap-[15px] py-3 text-[.86rem] text-muted">
-              <span>{form.delivery === 'delivery' ? 'Domicilio' : 'Recogida'}</span>
-              <strong className="whitespace-nowrap text-ink">
-                {form.delivery === 'delivery' ? `$${fee.toFixed(2)} USD` : 'Gratis'}
+              <span>📦 Mensajería</span>
+              <strong className="text-right text-ink">
+                {form.delivery === 'delivery' ? 'Pendiente de cotización por WhatsApp' : 'No aplica (recogida en tienda)'}
               </strong>
             </div>
             {form.delivery === 'delivery' && settings.delivery_description && (
               <p className="text-[.77rem] leading-[1.6] text-muted">{settings.delivery_description}</p>
             )}
             <div className="mt-2 flex items-center justify-between gap-[15px] border-t border-line py-[18px] font-bold text-ink">
-              <span>Total estimado</span>
-              <strong className="whitespace-nowrap font-display text-[1.45rem] font-extrabold text-brand-dark">${total.toFixed(2)} USD</strong>
+              <span>🛒 Subtotal de productos</span>
+              <strong className="whitespace-nowrap font-display text-[1.45rem] font-extrabold text-brand-dark">${subtotal.toFixed(2)} USD</strong>
             </div>
             <p className="text-[.77rem] leading-[1.6] text-muted">
               El total se confirma con la tienda antes de completar la compra.

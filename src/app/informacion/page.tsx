@@ -41,7 +41,7 @@ export default function InfoPage() {
           <span className="mb-[18px] grid h-12 w-12 place-items-center rounded-[14px] bg-sky text-brand"><Truck size={24} /></span>
           <h2 className="font-display text-[1.2rem] font-bold">Servicio a domicilio</h2>
           <p className="text-[.9rem] leading-[1.75] text-muted">{settings.delivery_description}</p>
-          <strong className="my-[15px] block text-brand-dark">Tarifa publicada: ${Number(settings.delivery_fee).toFixed(2)} USD</strong>
+          <strong className="my-[15px] block text-brand-dark">Mensajería: pendiente de cotización por WhatsApp</strong>
           <p className="text-[.9rem] leading-[1.75] text-muted">La disponibilidad y el coste final se confirman con la tienda antes de completar el pedido.</p>
         </article>
 
