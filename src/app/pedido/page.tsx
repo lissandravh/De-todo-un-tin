@@ -92,7 +92,6 @@ export default function OrderPage() {
       '*Productos:*',
       ...lines,
       '',
-      `*Subtotal:* $${subtotal.toFixed(2)} USD`,
       `*Entrega:* ${form.delivery === 'delivery' ? 'Domicilio' : 'Recogida en tienda'}`,
       ...(form.delivery === 'delivery'
         ? ['*Mensajería:* Pendiente de cotización por WhatsApp. El costo se confirmará después de revisar la dirección y el pedido.']
