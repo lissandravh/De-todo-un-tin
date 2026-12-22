@@ -920,11 +920,6 @@ async function moveCategory(id: string, direction: 'up' | 'down') {
           </label>
 
           <label className={LABEL}>
-            Tarifa fija de domicilio (USD)
-            <input className={INPUT} required type="number" min="0" step="0.01" value={settings.delivery_fee} onChange={(e) => setSettings({ ...settings, delivery_fee: Number(e.target.value) })} />
-          </label>
-
-          <label className={LABEL}>
             Detalles de domicilios
             <textarea className={`${INPUT} resize-y`} rows={4} value={settings.delivery_description} onChange={(e) => setSettings({ ...settings, delivery_description: e.target.value })} />
           </label>
