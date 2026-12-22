@@ -1,8 +1,8 @@
 export type Category = { id: string; name: string;  position: number; slug?: string ;};
 export type Product = { id: string; name: string; description: string; price: number; stock: number; available: boolean; image_url: string | null; category_id: string | null; category?: Category | null };
-export type StoreSettings = { whatsapp: string; pickup_address: string; delivery_fee: number; payment_methods: string; delivery_description: string };
+export type StoreSettings = { whatsapp: string; pickup_address: string; payment_methods: string; delivery_description: string };
 export type CartItem = { product: Product; quantity: number };
-export const DEFAULT_SETTINGS: StoreSettings = { whatsapp: '5355133787', pickup_address: 'Dirección de recogida pendiente de configurar', delivery_fee: 0, payment_methods: 'Los métodos de pago serán publicados próximamente.', delivery_description: 'Consulte la tarifa y coordinación del domicilio por WhatsApp.' };
+export const DEFAULT_SETTINGS: StoreSettings = { whatsapp: '5355133787', pickup_address: 'Dirección de recogida pendiente de configurar', payment_methods: 'Los métodos de pago serán publicados próximamente.', delivery_description: 'Consulte la tarifa y coordinación del domicilio por WhatsApp.' };
 export const DEMO_CATEGORIES: Category[] = [
   { id: 'demo-home', name: 'Hogar', slug: 'hogar', position: 1 },
   { id: 'demo-appliances', name: 'Electrodomésticos', slug: 'electrodomesticos', position: 2 },
